@@ -99,12 +99,32 @@ html,body{margin:0;height:100%;overflow:hidden;background:#001E3C;font-family:"I
 .phc{display:flex;justify-content:center}
 .lgrid>div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .lgrid .ln,.lgrid .lm{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== side panel: leader fixed, rotating area fills to the bottom of the leaderboard ===== */
+.side{grid-template-rows:auto 1fr!important}
+.rot{min-height:0;display:grid}
+.rot>.app,.rot>.panel{grid-area:1/1;min-height:0}
+.app{display:grid!important;grid-template-rows:repeat(auto-fit,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:16px!important;height:100%}
+.apb{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:12px 18px!important}
+.apb .aph{flex:0 0 auto}
+.apb .apg{flex:1 1 0;display:flex;flex-direction:column;min-height:0;margin-top:8px}
+.apb .apt{flex:0 0 auto;font-size:clamp(14px,calc(30px - var(--grps,1)*4px),24px)!important;padding:4px 12px!important}
+.apb .apr{flex:1 1 0;height:auto!important;min-height:0;font-size:clamp(17px,calc(36px - var(--rows,1)*3px),30px)!important}
+.apb .apnone{flex:1;display:flex;align-items:center;justify-content:center;font-size:24px!important;color:#555}
+.panel{height:100%}
+
+.apb[data-n="6"] .apg,.apb[data-n="5"] .apg{margin-top:4px!important;border-width:2px!important}
+.apb[data-n="6"] .apt,.apb[data-n="5"] .apt{font-size:14px!important;padding:2px 10px!important}
+.apb[data-n="6"] .aph,.apb[data-n="5"] .aph{margin-bottom:2px!important;font-size:20px!important}
+.apb[data-n="6"] .apn,.apb[data-n="5"] .apn{width:30px;height:30px;font-size:15px}
+.apb[data-n="6"] .apr,.apb[data-n="5"] .apr{font-size:17px!important;padding:0 10px!important}
+.apb[data-n="6"],.apb[data-n="5"]{padding:8px 14px!important}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class=logo src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><div class="clk" id="clk"></div></div>
  <div class="main">
   <div class="lb"><div class="lbh"><h2>Leaderboard</h2><span class="pg" id="pg"></span></div><div id="lbr"></div></div>
-  <div class="side"><div class="leader" id="leader"></div><div class="app" id="app"></div><div class="panel" id="panel"></div></div>
+  <div class="side"><div class="leader" id="leader"></div><div class="rot" id="rot"><div class="app" id="app"></div><div class="panel" id="panel"></div></div></div>
  </div>
  <div class="tick"><span class="lab">Latest</span><div class="tw"><div class="tr" id="tick"></div></div></div>
 </div>
@@ -313,9 +333,15 @@ function drawApp(){ if(!DATA) return;
     return `<div class=apb><div class=aph><span class=apn>18</span><span><b>${DATA.twoC?(cid==="OPEN"?"Open":"Legends")+" · ":""}18th</b> <small>Par ${C?C.par[17]:"–"} · ${C?C.len[17]:""}m</small></span></div>`+
       (g.length?g.map((a,i)=>{const [k,t]=kind(i);return `<div class="apg ${k}"><div class=apt><span>${t}</span><span>Group ${esc(a.m)}${tags(a.f)}</span></div>${a.g.map(x=>{const L=DATA.L.find(y=>y.id===x.id);return `<div class=apr><span>${esc(x.name)}<i>${esc(x.nat)}</i></span><span class="r ${cls(x.tot)}"><b>${fmt(x.tot)}</b></span><span class=r>${esc(L?L.pos:"")}</span></div>`;}).join("")}</div>`;}).join("")
        :`<div class=apnone>No group on the 18th right now</div>`)+`</div>`;}).join("");
+  // content scales to the number of players on each 18th (boxes stay equal height)
+  document.querySelectorAll&&document.querySelectorAll("#app .apb").forEach(b=>{const n=b.querySelectorAll(".apr").length, gs=b.querySelectorAll(".apg").length; b.style.setProperty("--rows",Math.max(1,n)); b.style.setProperty("--grps",Math.max(1,gs)); b.dataset.n=n;});
 }
 
-function drawPanel(){ if(!DATA) return; const el=document.getElementById("panel"); el.style.display=""; if(el.clientHeight&&el.clientHeight<230){el.style.display="none";return;} /* 18th boxes busy: no room for a full panel */ el.innerHTML=PANELS[PANEL%PANELS.length](); el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade");}
+let VIEW=0; const VIEW_SEC=[20,10,10];
+function drawPanel(){ if(!DATA) return; const app=document.getElementById("app"), el=document.getElementById("panel");
+  if(VIEW===0){ app.style.display=""; el.style.display="none"; return; }
+  app.style.display="none"; el.style.display=""; el.innerHTML=(VIEW===1?panelHot:panelTeam)(); el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
+function rotate(){ VIEW=(VIEW+1)%3; drawPanel(); setTimeout(rotate,VIEW_SEC[VIEW]*1000); }
 function drawTick(){ if(!DATA) return; const ev=DATA.ev; const one=ev.length?ev.map(e=>`<span class="${e.d<=-2?"eg":""}"><b>${e.d<=-2?(e.d<=-3?"Albatross":"Eagle"):"Birdie"}</b> · ${esc(e.x.name)} · ${ord(e.h)} <span style="opacity:.6">${esc(e.t)}</span></span>`).join(""):`<span>No birdies yet this round.</span>`;
   const el=document.getElementById("tick"); const nh=one+one; if(el.dataset.k!==nh){el.dataset.k=nh; el.innerHTML=nh; el.style.setProperty("--dur",Math.max(40,ev.length*7)+"s");}}
 function drawTop(){ if(!DATA) return; const s=DATA.s;
@@ -330,5 +356,5 @@ function fit(){ // fill the width: scale by height, stretch the layout sideways 
 addEventListener("resize",fit); fit(); clock(); load();
 setInterval(load,REFRESH_SEC*1000); setInterval(clock,10000);
 setInterval(nextPage,(PAGE_SEC+SCROLL_SEC)*1000);   // scroll 3s, then hold 15s
-setInterval(()=>{PANEL++; drawPanel();},PANEL_SEC*1000);
+setTimeout(rotate,VIEW_SEC[0]*1000);   // 18th holes 20s, Hot rounds 10s, Team top 8 10s
 </script></body></html>
