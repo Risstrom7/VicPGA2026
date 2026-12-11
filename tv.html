@@ -119,6 +119,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#001E3C;font-family:"I
 .apb[data-n="6"] .apn,.apb[data-n="5"] .apn{width:30px;height:30px;font-size:15px}
 .apb[data-n="6"] .apr,.apb[data-n="5"] .apr{font-size:17px!important;padding:0 10px!important}
 .apb[data-n="6"],.apb[data-n="5"]{padding:8px 14px!important}
+
+.r3g{border-top:2px dashed #C62828;color:#C62828;font-size:13px;font-weight:800;padding:2px 4px 0;height:0;overflow:visible;line-height:1;text-align:right;margin-top:-1px}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class=logo src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><div class="clk" id="clk"></div></div>
@@ -310,12 +312,13 @@ function drawLeader(){
     el.innerHTML=`<div class=lt>Leaders</div><div class=ls style="font-size:52px">${ld.length} tied on ${fmt(best)}</div><div class=lm style="font-size:20px;margin-top:10px;line-height:1.4">${ld.slice(0,6).map(x=>esc(x.name)).join(" · ")}${ld.length>6?` +${ld.length-6} more`:""}</div>`;
   }
 }
-function panelHot(){const {P,R}=DATA; const hot=P.filter(x=>x.n>0&&!isNaN(x.rd)&&x.rd<0).sort((a,b)=>a.rd-b.rd||b.n-a.n).slice(0,6);
+function fitRows(){const el=document.getElementById("rot"); const H=(el&&el.clientHeight)||610; return Math.max(6,Math.floor((H-24-38-32)/38));}
+function panelHot(){const {P,R}=DATA; const hot=P.filter(x=>x.n>0&&!isNaN(x.rd)&&x.rd<0).sort((a,b)=>a.rd-b.rd||b.n-a.n).slice(0,fitRows());
   return `<h3>Hot rounds <small>Round ${R}</small></h3><div class="prow hd"><span>Player</span><span class=r>R${R}</span><span class=r>Thru</span></div>`+(hot.length?hot.map(x=>`<div class=prow><span>${esc(x.name)}<i>${esc(x.nat)}</i>${CB(x)}</span><span class=r><span class="pill ${cls(x.rd)}">${fmt(x.rd)}</span></span><span class=r>${esc(x.thru)}</span></div>`).join(""):`<div class=empty>No one under par for the round yet.</div>`);}
 function panelMarq(){const {P}=DATA; const mp=MARQUEE_PLAYERS.map(n=>P.find(x=>x.name===n)).filter(Boolean).sort((a,b)=>(isNaN(a.tot)?999:a.tot)-(isNaN(b.tot)?999:b.tot));
   return `<h3>Marquee players</h3><div class="prow hd" style="grid-template-columns:64px minmax(0,1fr) 80px 70px"><span>Pos</span><span>Player</span><span class=r>Total</span><span class=r>Thru</span></div>`+mp.map(x=>`<div class=prow style="grid-template-columns:64px minmax(0,1fr) 80px 70px"><span><b>${esc(x.pos||"–")}</b></span><span>${esc(x.name)}${CB(x)}</span><span class="r ${cls(x.tot)}"><b>${fmt(x.tot)}</b></span><span class=r>${esc(x.thru)}</span></div>`).join("");}
-function panelTeam(){const {teams}=DATA; const t8=teams.slice(0,8);
-  return `<h3>Team leaderboard <small>Top 8</small></h3><div class="prow hd" style="grid-template-columns:64px minmax(0,1fr) 80px"><span>Pos</span><span>Pro &amp; amateur</span><span class=r>Total</span></div>`+(t8.length?t8.map(t=>`<div class=prow style="grid-template-columns:64px minmax(0,1fr) 80px"><span><b>${esc(t.pos)}</b></span><span>${esc(t.pro)}<i>${esc(t.am)}</i></span><span class="r ${cls(t.tot)}"><b>${fmt(t.tot)}</b></span></div>`).join(""):`<div class=empty>No team scores yet.</div>`);}
+function panelTeam(){const {teams}=DATA; const NT=fitRows(); const t8=teams.slice(0,NT);
+  return `<h3>Team leaderboard <small>Top ${t8.length}</small></h3><div class="prow hd" style="grid-template-columns:64px minmax(0,1fr) 80px"><span>Pos</span><span>Pro &amp; amateur</span><span class=r>Total</span></div>`+(t8.length?t8.map((t,ti)=>`${ti===8?`<div class=r3g>Top 8 · R3 cut</div>`:""}<div class=prow style="grid-template-columns:64px minmax(0,1fr) 80px"><span><b>${esc(t.pos)}</b></span><span>${esc(t.pro)}<i>${esc(t.am)}</i></span><span class="r ${cls(t.tot)}"><b>${fmt(t.tot)}</b></span></div>`).join(""):`<div class=empty>No team scores yet.</div>`);}
 function panel18(){const {P,R,twoC}=DATA;
   const course=twoC?"OPEN":null, seq=t=>t=="10"?[10,11,12,13,14,15,16,17,18,1,2,3,4,5,6,7,8,9]:[...Array(18)].map((_,i)=>i+1);
   const G={}; P.filter(x=>!course||x.cc===course).forEach(x=>(G[x.match]=G[x.match]||[]).push(x));
