@@ -11,7 +11,7 @@ Overview · Full Leaderboard · On course – Open / On course – Legends (Roun
 
 ## Updating
 Replace `index.html` with the new version and commit. The site updates once GitHub Pages / Netlify redeploys.
-The current build is shown in the top bar (e.g. "Build 12 Dec 10:05").
+The current build is shown in the top bar (e.g. "Build 12 Dec 10:35").
 
 ## Settings (top of each tab's script inside index.html)
 - `SEASON`, `TOURN`, `START_DATE` – event to show
