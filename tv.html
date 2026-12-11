@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#001E3C;font-family:"I
 .row b{font-weight:800}
 .row i{font-style:normal;color:#666;font-size:.7em;margin-left:8px}
 .row.ld{background:#E6F7FD}
-.row.bc{opacity:.55}
+.row.bc{opacity:.75}
 .u{color:#c00}
 .cb{display:inline-block;min-width:24px;text-align:center;font-size:.62em;font-weight:800;border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:3px}
 .cb.o{background:#00305E;color:#fff}.cb.l{background:#00BAEE;color:#00305E}
@@ -276,7 +276,7 @@ function drawLB(){ // builds every page into one track; scroll() moves between t
   // items in order: player rows with the cut line inserted as one item (so no player is ever dropped)
   const items=[]; let drawn=false;
   L.forEach((x,i)=>{ if(cut&&!drawn&&i>0&&x.tot>cut.score&&L[i-1].tot<=cut.score){drawn=true; items.push(`<div class=cutln>${done?"Cut":"Projected cut"} ${fmt(cut.score)} <small>· leading ${CUT_N} professionals and ties (${cut.made} players)</small></div>`);}
-    items.push(rowHTML(x,x.tot===best,cut&&x.tot>cut.score)); });
+    items.push(rowHTML(x,x.tot===best,done&&cut&&x.tot>cut.score)); /* fade only once the cut is confirmed */ });
   const pages=[]; for(let k=0;k<items.length;k+=PAGE_SIZE) pages.push(items.slice(k,k+PAGE_SIZE));
   // balance: if the last page is short, share the last two pages' rows evenly
   if(pages.length>=2&&pages[pages.length-1].length<PAGE_SIZE){const a=pages.pop(), b=pages.pop(), all=b.concat(a), half=Math.ceil(all.length/2); pages.push(all.slice(0,half), all.slice(half));}
