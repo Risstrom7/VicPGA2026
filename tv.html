@@ -130,6 +130,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#001E3C;font-family:"I
 /* pointer shows while moving, hides after 3s still */
 html,body{cursor:default}
 body.idle,body.idle *{cursor:none!important}
+
+/* leader score block (option B) */
+.sblk{background:#00305E;color:#fff;border-radius:10px;text-align:center;flex:0 0 auto}
+.sblk small{display:block;font-size:14px;font-weight:800;letter-spacing:1.5px;color:#00BAEE}
+.sblk b{display:block;font-weight:900;line-height:1}
+.sblk.one{padding:10px 22px;margin-left:12px}.sblk.one b{font-size:84px}
+.sblk.t2{padding:4px 16px;margin-top:8px}.sblk.t2 b{font-size:50px}.sblk.t2 small{font-size:11px}
+.sblk.t3{padding:3px 12px;margin-top:6px}.sblk.t3 b{font-size:40px}.sblk.t3 small{font-size:10px}
+.lrow{align-items:center}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class=logo src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><div class="clk" id="clk"></div></div>
@@ -323,9 +332,9 @@ function drawLeader(){
   if(!L.length){el.innerHTML=`<div class=lt>Leader</div><div class=lm>Waiting for scores</div>`;return;}
   const best=L[0].tot, ld=L.filter(x=>x.tot===best), next=L.find(x=>x.tot>best), by=next?next.tot-best:null;
   if(ld.length===1){const x=ld[0];
-    el.innerHTML=`<div class=lt>Leader</div><div class=lrow>${photo(x,160)}<div><div class=ln>${esc(x.name)}<i>${esc(x.nat)}</i>${CB(x)}</div><div class=ls>${fmt(x.tot)}</div><div class=lm>R${DATA.R} ${fmt(x.rd)} · ${x.thru==="F"?"Finished":isNaN(+x.thru)?"Tees off "+esc(x.thru):"Thru "+esc(x.thru)}</div>${by?`<span class=lead>Leads by ${by}</span>`:""}</div></div>`;
+    el.innerHTML=`<div class=lt>Leader</div><div class=lrow>${photo(x,160)}<div style="flex:1;min-width:0"><div class=ln>${esc(x.name)}<i>${esc(x.nat)}</i>${CB(x)}</div><div class=lm>R${DATA.R} ${fmt(x.rd)} · ${x.thru==="F"?"Finished":isNaN(+x.thru)?"Tees off "+esc(x.thru):"Thru "+esc(x.thru)}</div>${by?`<span class=lead>Leads by ${by}</span>`:""}</div><div class="sblk one"><small>TOTAL</small><b>${fmt(x.tot)}</b></div></div>`;
   } else if(ld.length<=3){
-    el.innerHTML=`<div class=lt>Tied for the lead · ${fmt(best)}</div><div class=lgrid style="grid-template-columns:repeat(${ld.length},minmax(0,1fr))">${ld.map(x=>`<div style="text-align:center"><div class=phc>${photo(x,ld.length===2?130:110)}</div><div class="ln tl${ld.length}" style="margin-top:8px">${esc(x.name)}</div><div class=lm style="margin-top:2px">${esc(x.nat)} · ${x.thru==="F"?"F":"Thru "+esc(x.thru)}</div></div>`).join("")}</div>`;
+    el.innerHTML=`<div class=lt>Tied for the lead · ${fmt(best)}</div><div class=lgrid style="grid-template-columns:repeat(${ld.length},minmax(0,1fr))">${ld.map(x=>`<div style="text-align:center"><div class=phc>${photo(x,ld.length===2?130:110)}</div><div class="ln tl${ld.length}" style="margin-top:8px">${esc(x.name)}</div><div class=lm style="margin-top:2px">${esc(x.nat)} · ${x.thru==="F"?"F":"Thru "+esc(x.thru)}</div><div class="sblk t${ld.length}"><small>TOTAL</small><b>${fmt(x.tot)}</b></div></div>`).join("")}</div>`;
   } else {
     el.innerHTML=`<div class=lt>Leaders</div><div class=ls style="font-size:52px">${ld.length} tied on ${fmt(best)}</div><div class=lm style="font-size:20px;margin-top:10px;line-height:1.4">${ld.slice(0,6).map(x=>esc(x.name)).join(" · ")}${ld.length>6?` +${ld.length-6} more`:""}</div>`;
   }
