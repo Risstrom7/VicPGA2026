@@ -161,6 +161,14 @@ body.idle,body.idle *{cursor:none!important}
 #stage .app.r3{height:100%;min-height:0}
 #stage .app.r3 .pbx{flex:1 1 0;min-height:0}
 #stage .app.r3 .pcg{align-content:center}
+
+/* ticker item colours */
+.tick .tr .tk-ld b{background:#00305E;color:#fff;border:2px solid #00BAEE;border-radius:5px;padding:0 8px}
+.tick .tr .tk-eg b{color:#FFC400}
+.tick .tr .tk-st b{color:#00BAEE}
+.tick .tr .tk-bi b{color:#7FD8F5}
+.tick .tr .tk-mv b{color:#3DDC84}
+.tick .tr .tk-db b{color:#FF6B6B}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class=logo src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><div class="clk" id="clk"></div></div>
@@ -303,17 +311,36 @@ function build(s){
   const twoC=R<=2&&new Set(P.map(x=>x.cc).filter(Boolean)).size>1; P.forEach(x=>x.twoC=twoC);
   const L=P.filter(x=>!isNaN(x.tot)).sort((a,b)=>a.tot-b.tot||b.n-a.n);
   L.forEach(x=>{const i=L.findIndex(y=>y.tot===x.tot); x.pos=(L.filter(y=>y.tot===x.tot).length>1?"T":"")+(i+1);});
+  { const S=L.map(x=>({x,st:isNaN(x.rd)?x.tot:x.tot-x.rd})).sort((p,q)=>p.st-q.st); S.forEach(o=>{const i=S.findIndex(y=>y.st===o.st); o.x.spos=(S.filter(y=>y.st===o.st).length>1?"T":"")+(i+1);}); }
   // cut
   let cut=null; if(R<=2){const pros=L.filter(x=>!x.am); if(pros.length>CUT_N){const sc=pros[CUT_N-1].tot; cut={score:sc,made:pros.filter(x=>x.tot<=sc).length};}}
   const done=R===2&&L.length&&L.every(x=>x.n>=18);
   // teams
   const TE=(s.team_scores&&s.team_scores.team_scores_entry)||[];
   const teams=TE.map(t=>{const nm=String(t.name||"").split("&");return {pro:t.playing_name||nm[0],am:(nm[1]||"").trim(),tot:num(t.vspar),pos:(t.tied==="="?"T":"")+(t.pos||"")};}).filter(t=>!isNaN(t.tot)).sort((a,b)=>a.tot-b.tot);
-  // ticker: birdies and eagles with a time
-  const ev=[]; P.forEach(x=>x.hs.forEach((v,i)=>{if(!v) return; const d=+v-(x.par[i]||0); const t=x.times[i]; if(d<0&&t&&t!=="00:00") ev.push({t,x,h:i+1,d});}));
-  ev.sort((a,b)=>b.t.localeCompare(a.t));
+  // ticker: notable moments of the current round (no times shown; newest first)
+  const ev=[], hm=t=>{const m=String(t||"").match(/(\d{1,2}):(\d{2})/);return m?(+m[1])*60+(+m[2]):null;};
+  const nm=["","Hole-in-one"]; const rk=d=>d<=-3?"Albatross":d===-2?"Eagle":d===-1?"Birdie":d===2?"Double bogey":d>=3?(d===3?"Triple bogey":"+"+d):"";
+  P.forEach(x=>{ const sq=x.tee=="10"?[9,10,11,12,13,14,15,16,17,0,1,2,3,4,5,6,7,8]:[...Array(18).keys()]; let run=0, rel=0, best=0, runStart=0;
+    sq.forEach((i,k)=>{ const v=x.hs[i]; if(!v) return; const d=+v-(x.par[i]||0), tm=hm(x.times[i]); const at=tm==null?0:tm*100+k; rel+=d;
+      if(+v===1) ev.push({at,c:"eg",txt:`<b>Hole-in-one</b> · ${esc(x.name)} · ${ord(i+1)}`});
+      else if(d<=-2) ev.push({at,c:"eg",txt:`<b>${rk(d)}</b> · ${esc(x.name)} · ${ord(i+1)}`});
+      else if(d===-1) ev.push({at,c:"bi",txt:`<b>Birdie</b> · ${esc(x.name)} · ${ord(i+1)}`,bird:x.id+"|"+k});
+      else if(d>=2) ev.push({at,c:"db",txt:`<b>${rk(d)}</b> · ${esc(x.name)} · ${ord(i+1)}`});
+      if(d<0){ if(run===0) runStart=i+1; run++; if(run>=2){ for(let j=ev.length-1,c=0;j>=0&&c<run;j--){ if(ev[j].bird&&ev[j].bird.startsWith(x.id+"|")&&ev[j].c==="bi"){ ev[j].inStreak=true; c++; } } for(let j=ev.length-1;j>=0;j--){ if(ev[j].streak===x.id){ ev.splice(j,1); break; } } ev.push({at:at+1,c:"st",streak:x.id,txt:`<b>${run} birdies in a row</b> · ${esc(x.name)} · ${ord(runStart)}–${ord(i+1)}`}); } } else run=0;
+      if(rel<=-5&&rel<best){ best=rel; for(let j=ev.length-1;j>=0;j--){ if(ev[j].hot===x.id){ ev.splice(j,1); break; } } ev.push({at:at+2,c:"st",hot:x.id,txt:`<b>Hot round</b> · ${esc(x.name)} ${fmt(rel)} thru ${k+1}`}); }
+    });
+    // big mover: 10+ places since the start of the round
+    if(x.n>0&&x.spos&&x.pos){ const a=parseInt(String(x.spos).replace("T",""),10), b=parseInt(String(x.pos).replace("T",""),10); if(a&&b&&a-b>=10){ const lt=Math.max(...x.times.map(hm).filter(v=>v!=null),0); ev.push({at:lt*100+60,c:"mv",txt:`<b>Up ${a-b} places</b> · ${esc(x.name)} now ${esc(x.pos)}`}); } }
+  });
+  // new leader (or tie) at the top
+  if(L.length&&L[0].n>0){ const best0=L[0].tot, ld=L.filter(x=>x.tot===best0); const lt=Math.max(...ld.flatMap(x=>x.times.map(hm)).filter(v=>v!=null),0);
+    ev.push({at:lt*100+90,c:"ld",txt:ld.length===1?`<b>Leader</b> · ${esc(ld[0].name)} ${fmt(best0)}`:`<b>Tied for the lead</b> · ${ld.slice(0,3).map(x=>esc(String(x.name).split(" ").slice(-1)[0])).join(", ")}${ld.length>3?` +${ld.length-3}`:""} ${fmt(best0)}`}); }
+  // birdies that are part of a streak are dropped (the streak item covers them)
+  { const keep=[]; ev.forEach(e=>{ if(e.c==="bi"&&e.inStreak) return; keep.push(e); }); ev.length=0; keep.forEach(e=>ev.push(e)); }
+  ev.sort((a,b)=>b.at-a.at);
   const groups={}; P.forEach(x=>{(groups[x.match]=groups[x.match]||[]).push(x);});
-  return {s,R,P,L,cut,done,teams,ev:ev.slice(0,16),twoC,groups,cpar:(s.course_par||"").split(",").slice(0,18).map(Number)};
+  return {s,R,P,L,cut,done,teams,ev:ev.slice(0,20),twoC,groups,cpar:(s.course_par||"").split(",").slice(0,18).map(Number)};
 }
 // ===== render =====
 function rowHTML(x,lead,below){
@@ -417,8 +444,8 @@ function drawPanel(){ if(!DATA) return; const app=document.getElementById("app")
   if(VIEW===0){ app.style.display=""; el.style.display="none"; return; }
   app.style.display="none"; el.style.display=""; el.innerHTML=(VIEW===1?panelHot:panelTeam)(); el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
 function rotate(){ VIEW=(VIEW+1)%3; drawPanel(); setTimeout(rotate,VIEW_SEC[VIEW]*1000); }
-function drawTick(){ if(!DATA) return; const ev=DATA.ev; const one=ev.length?ev.map(e=>`<span class="${e.d<=-2?"eg":""}"><b>${e.d<=-2?(e.d<=-3?"Albatross":"Eagle"):"Birdie"}</b> · ${esc(e.x.name)} · ${ord(e.h)} <span style="opacity:.6">${esc(e.t)}</span></span>`).join(""):`<span>No birdies yet this round.</span>`;
-  const el=document.getElementById("tick"); const nh=one+one; if(el.dataset.k!==nh){el.dataset.k=nh; el.innerHTML=nh; el.style.setProperty("--dur",Math.max(40,ev.length*7)+"s");}}
+function drawTick(){ if(!DATA) return; const ev=DATA.ev; const one=ev.length?ev.map(e=>`<span class="tk-${e.c}">${e.txt}</span>`).join(""):`<span>No scores yet this round.</span>`;
+  const el=document.getElementById("tick"); const nh=one+one; if(el.dataset.k!==nh){el.dataset.k=nh; el.innerHTML=nh; el.style.setProperty("--dur",Math.max(45,ev.length*8)+"s");}}
 function drawTop(){ if(!DATA) return; const s=DATA.s;
   document.getElementById("title").textContent=s.full_name||"Victorian PGA Championship";
   document.getElementById("rd").textContent=`Round ${DATA.R}${DATA.done?" · Complete":" · Live"}`;}
