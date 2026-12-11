@@ -1,0 +1,307 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Victorian PGA Championship – TV Leaderboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#001E3C;font-family:"Inter","Segoe UI",-apple-system,Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;cursor:none}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#00305E;color:#fff;display:grid;grid-template-rows:96px 1fr 64px}
+/* top bar */
+.top{display:flex;align-items:center;gap:24px;padding:0 32px;border-bottom:6px solid #00BAEE}
+.top h1{margin:0;font-size:38px;font-weight:800;letter-spacing:-.3px}
+.top .rd{background:#00BAEE;color:#00305E;font-weight:800;font-size:24px;padding:6px 16px;border-radius:6px}
+.top .sp{flex:1}
+.top .clk{font-size:34px;font-weight:700}
+.top .upd{font-size:18px;opacity:.8;text-align:right;line-height:1.3}
+/* main */
+.main{display:grid;grid-template-columns:1320px 1fr;gap:24px;padding:20px 32px;min-height:0}
+.lb{background:#fff;color:#1a2b3c;border-radius:12px;padding:16px 24px;display:flex;flex-direction:column;min-height:0}
+.lbh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.lbh h2{margin:0;font-size:30px;color:#00305E}
+.pg{font-size:20px;font-weight:700;color:#00305E;background:#E6F7FD;border-radius:6px;padding:4px 12px}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr) 130px 120px 110px;align-items:center;gap:16px;height:var(--rh,38px);padding:0 12px;border-bottom:1px solid #E0DED8;font-size:var(--fs,26px)}
+.row>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.row.hd{height:40px;font-size:18px;font-weight:700;color:#00305E;border-bottom:3px solid #00305E}
+.row .r{text-align:right}
+.row b{font-weight:800}
+.row i{font-style:normal;color:#666;font-size:.7em;margin-left:8px}
+.row.ld{background:#E6F7FD}
+.row.bc{opacity:.55}
+.u{color:#c00}
+.cb{display:inline-block;min-width:24px;text-align:center;font-size:.62em;font-weight:800;border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:3px}
+.cb.o{background:#00305E;color:#fff}.cb.l{background:#00BAEE;color:#00305E}
+.cutln{display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;margin:2px 0;border-top:3px dashed #C62828;border-bottom:3px dashed #C62828;background:#FDECEC;color:#C62828;font-weight:800;font-size:20px}
+.cutln small{font-weight:600;font-size:16px;color:#7a1f1f}
+/* side */
+.side{display:grid;grid-template-rows:auto auto 1fr;gap:16px;min-height:0}
+.leader{background:linear-gradient(135deg,#00BAEE,#0091C4);color:#00305E;border-radius:12px;padding:20px 24px}
+.leader .lt{font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:1px;opacity:.85;margin-bottom:12px}
+.lrow{display:flex;align-items:center;gap:20px}
+.lgrid{display:grid;gap:16px}
+.ph{flex:0 0 auto;border-radius:50%;border:5px solid #fff;background:#00305E;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden;position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.ln{font-size:34px;font-weight:800;line-height:1.15;color:#00305E}
+.ln i{font-style:normal;font-size:20px;font-weight:600;opacity:.75;margin-left:8px}
+.ls{font-size:64px;font-weight:800;line-height:1;color:#fff;text-shadow:0 2px 0 rgba(0,48,94,.25)}
+.lm{font-size:20px;font-weight:700;margin-top:6px}
+.lead{display:inline-block;margin-top:10px;background:#00305E;color:#fff;font-weight:800;font-size:20px;padding:4px 12px;border-radius:6px}
+.panel{background:#fff;color:#1a2b3c;border-radius:12px;padding:16px 24px;min-height:0;overflow:hidden;position:relative}
+.panel h3{margin:0 0 8px;font-size:28px;color:#00305E;display:flex;justify-content:space-between;align-items:baseline}
+.panel h3 small{font-size:16px;font-weight:700;color:#555}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 90px 80px;gap:12px;align-items:center;height:44px;border-bottom:1px solid #E0DED8;font-size:22px;padding:0 4px}
+.prow>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.prow .r{text-align:right}
+.prow.hd{height:32px;font-size:16px;font-weight:700;color:#00305E;border-bottom:2px solid #00305E}
+.prow i{font-style:normal;color:#666;font-size:.7em;margin-left:6px}
+.pill{display:inline-block;min-width:64px;text-align:center;font-weight:800;background:#E6F7FD;border:2px solid #00BAEE;border-radius:6px;padding:0 8px}
+.gbox{border-radius:8px;overflow:hidden;margin-top:10px;border:3px solid #00305E}
+.gbox .gt{display:flex;justify-content:space-between;background:#00305E;color:#fff;font-weight:800;font-size:18px;padding:6px 12px}
+.gbox.ap{border-color:#E0DED8}.gbox.ap .gt{background:#E0DED8;color:#00305E}
+.empty{font-size:22px;color:#555;padding:12px 4px}
+.dots{position:absolute;right:20px;bottom:12px;display:flex;gap:8px}
+.dots span{width:10px;height:10px;border-radius:50%;background:#C9D6E3}.dots span.on{background:#00305E}
+/* ticker */
+.tick{background:#001E3C;border-top:4px solid #00BAEE;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.tick .lab{flex:0 0 auto;background:#00BAEE;color:#00305E;font-weight:800;font-size:22px;height:100%;display:flex;align-items:center;padding:0 24px;text-transform:uppercase;letter-spacing:1px}
+.tick .tw{flex:1;overflow:hidden;position:relative;height:100%}
+.tick .tr{position:absolute;top:0;left:0;height:100%;display:flex;align-items:center;gap:56px;font-size:26px;font-weight:600;padding-left:40px;animation:tk var(--dur,60s) linear infinite}
+.tick .tr b{color:#00BAEE;font-weight:800}
+.tick .tr .eg b{color:#FFC400}
+@keyframes tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.fade{animation:fd .5s ease}@keyframes fd{from{opacity:0}to{opacity:1}}
+
+.top .logo{height:76px;width:auto;background:#fff;border-radius:6px;padding:4px 8px}
+/* compact leader so both 18th boxes fit */
+.leader{padding:14px 20px!important}.leader .lt{margin-bottom:8px!important;font-size:18px!important}
+.ls{font-size:54px!important}.ln{font-size:30px!important}
+/* 18th boxes */
+.app{display:grid;grid-template-columns:1fr;gap:12px}
+.apb{background:#fff;color:#1a2b3c;border-radius:12px;padding:10px 16px}
+.aph{display:flex;align-items:center;gap:12px;font-size:22px;color:#00305E;margin-bottom:6px}
+.aph small{font-size:16px;font-weight:600;color:#555}
+.apn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#00305E;color:#fff;font-weight:800;font-size:18px}
+.apg{border-radius:8px;overflow:hidden;border:3px solid #00305E;margin-top:6px}
+.apg.ap{border-color:#E0DED8}
+.apt{display:flex;justify-content:space-between;background:#00305E;color:#fff;font-weight:800;font-size:16px;padding:4px 12px}
+.apg.ap .apt{background:#E0DED8;color:#00305E}
+.apr{display:grid;grid-template-columns:minmax(0,1fr) 70px 60px;gap:8px;align-items:center;height:34px;padding:0 12px;font-size:19px;border-top:1px solid #E0DED8}
+.apr>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.apr .r{text-align:right}.apr i{font-style:normal;color:#666;font-size:.7em;margin-left:6px}
+.apnone{font-size:18px;color:#555;padding:6px 2px}
+.tg{display:inline-block;background:#E6F7FD;color:#00305E;border-radius:3px;padding:0 5px;font-size:12px;font-weight:800;margin-left:4px}
+.panel .prow{height:38px!important;font-size:20px!important}
+
+.apr{height:30px!important;font-size:18px!important}.apt{padding:2px 12px!important}
+.panel{padding:12px 20px!important}.panel h3{font-size:24px!important;margin-bottom:4px!important}
+</style></head><body>
+<div id="stage">
+ <div class="top"><img class=logo src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><div class="upd" id="upd"></div><div class="clk" id="clk"></div></div>
+ <div class="main">
+  <div class="lb"><div class="lbh"><h2>Leaderboard</h2><span class="pg" id="pg"></span></div><div id="lbr"></div></div>
+  <div class="side"><div class="leader" id="leader"></div><div class="app" id="app"></div><div class="panel" id="panel"></div></div>
+ </div>
+ <div class="tick"><span class="lab">Latest</span><div class="tw"><div class="tr" id="tick"></div></div></div>
+</div>
+<script>
+// ===== settings =====
+const FEED="https://api.aus.ocs-software.com/pgaaus/cache/aus/2026/2026-1061-scores-latest.json";
+const REFRESH_SEC=20, PAGE_SEC=12, PANEL_SEC=12, PAGE_SIZE=20, ROUNDS=4, CUT_N=50;
+// Player photos: set to an address with {id} for the player number, e.g. "https://example.com/photos/{id}.jpg". Leave "" to show initials.
+const PHOTO_URL="";
+const COURSES={"052":{"id":"OPEN","name":"Open Course","par":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"len":[339,517,378,557,164,403,167,428,403,385,202,374,491,355,424,386,185,582]},"064":{"id":"LEGENDS","name":"Legends Course","par":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4],"len":[482,304,162,340,154,443,382,414,495,177,272,491,420,413,353,185,380,405]}};
+const MARQUEE_PLAYERS=["David Micheluzzi","Ben Eccles","Adam Bland","James Marchesani","Justin Warren","Marc Leishman","Caleb Surratt","Anthony Quayle"];
+const toMin=t=>{const x=String(t||"").match(/(\d{1,2}):(\d{2})/);return x?(+x[1])*60+(+x[2]):null;};
+// ===== shared with On course tabs (same placement rules) =====
+const MINUTES={"OPEN":[16,20,16,20,14,16,13,16,16,16,14,16,20,16,16,16,14,20],
+               "LEGENDS":[20,16,14,16,13,16,16,16,20,14,16,20,16,16,16,14,17,16]};   // minutes allowed per hole (Pace of Play screens)
+const SCORE_EVERY=3;        // scoring points every 3 holes (walking scorers detected automatically)
+const TEE_GRACE_MIN=1;   // minutes after tee time before a group moves onto its first hole
+const seq=t=>t=="10"?[10,11,12,13,14,15,16,17,18,1,2,3,4,5,6,7,8,9]:[...Array(18)].map((_,i)=>i+1);
+
+const melSec=()=>{const p={};new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Melbourne",hour:"numeric",minute:"numeric",second:"numeric",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>p[x.type]=+x.value);return (p.hour%24)*3600+p.minute*60+p.second;};
+const hmS=t=>{const x=String(t||"").match(/(\d{1,2}):(\d{2})/);return x?(+x[1])*3600+(+x[2])*60:null;};
+function courseOf(g){const x=g[0];return (x.cname&&/legend/i.test(x.cname))?"LEGENDS":"OPEN";}
+function dueSec(g,k){const t=hmS(g[0].time); if(t==null) return null; const sq=seq(g[0].tee), mins=MINUTES[courseOf(g)]||MINUTES.OPEN;
+  let s=t; for(let i=0;i<=k;i++) s+=mins[sq[i]-1]*60; return s;}
+function isWalking(g){const x=g.find(y=>y.n>=2)||g[0]; const sq=seq(x.tee); const ts=[];for(let i=0;i<x.n;i++)ts.push(x.times[sq[i]-1]);
+  if(ts.length<2) return false; let same=0; for(let i=1;i<ts.length;i++) if(ts[i]===ts[i-1]) same++; return same<ts.length/3;}
+const PACE_CAP=1.3;          // a group's own pace can stretch the allowance by at most 1.3x
+const AWAIT_SEC=180;         // card shows "awaiting scores" once a batch is this overdue
+const capOf=par=>par===5?3:2; // groups allowed on a hole: par 3/4 = 2, par 5 = 3 // groups allowed on a hole: par 3 = 2, par 4/5 = 3
+function realK(g){return Math.max(...g.map(x=>x.n));}
+function lastScoreSec(g){const n=realK(g), sq=seq(g[0].tee); if(n===0) return hmS(g[0].time);
+  const ts=g.map(x=>x.times[sq[n-1]-1]).filter(v=>v&&v!=="00:00").sort().pop(); return hmS(ts);}
+function paceFactor(g){ // group's own average vs allowance over holes played (rule 4)
+  const n=realK(g); if(n<SCORE_EVERY) return 1; const t0=hmS(g[0].time), tl=lastScoreSec(g); if(t0==null||tl==null) return 1;
+  const sq=seq(g[0].tee), mins=MINUTES[courseOf(g)]||MINUTES.OPEN; let allow=0; for(let i=0;i<n;i++) allow+=mins[sq[i]-1]*60;
+  return allow?Math.min(PACE_CAP,Math.max(1,(tl-t0)/allow)):1;}
+const GAP_SEC=0;   // gap rule removed (11 Dec): hole limits + no overtaking keep spacing           // rule C: a group can't move onto a hole until the group in front has been off it this long
+function placeCourse(list,cpar){
+  // 1) each group's target from time since its own last real score (rules A+B), capped at the next scoring point
+  // 2) place front-to-back: never ahead of / on the same hole as the group in front (unless both are at their real hole),
+  //    respect hole capacity (par 3 = 2, par 4/5 = 3) and the 5-minute gap (rule C); step back towards the real hole if needed
+  const now=melSec(), out={};
+  list.sort((a,b)=>(hmS(a[1][0].time)||0)-(hmS(b[1][0].time)||0)||(+a[0])-(+b[0]));
+  const occ={}, leftAt={};
+  let prev=null;
+  list.forEach(([m,g])=>{
+    const n=realK(g), sq=seq(g[0].tee), o=out[m]={k:n,est:false,awaiting:false,real:n};
+    const s0=lastScoreSec(g), walk=isWalking(g);
+    const cap=Math.min(17,(Math.floor(n/SCORE_EVERY)+1)*SCORE_EVERY-1);
+    const mins=MINUTES[courseOf(g)]||MINUTES.OPEN, f=paceFactor(g);
+    const need=i=>Math.max(mins[sq[i]-1]*60,Math.round(mins[sq[i]-1]*60*f));
+    // target from elapsed time
+    let tgt=n, t=s0;
+    if(!walk&&s0!=null&&n<18){ while(tgt<cap&&now>=t+need(tgt)){t+=need(tgt);tgt++;} }
+    // fix 1: also project from the tee time at the minutes allowed; use whichever is further along (still stops at the scoring point)
+    const upAt={}; let teeBase=false; const t0=hmS(g[0].time), need1=i=>mins[sq[i]-1]*60;
+    if(!walk&&t0!=null&&n<18){ let kt=0,tq=t0; while(kt<cap&&now>=tq+need1(kt)){tq+=need1(kt);kt++;} if(kt>tgt){tgt=kt;teeBase=true;} }
+    // move up to a cleared hole: group in front has REAL scores past the next hole, and this group has used 75% of its current hole's time
+    { let ts=teeBase?(()=>{let q=t0;for(let i=0;i<tgt;i++)q+=need1(i);return q;})():t;
+      while(!walk&&ts!=null&&prev&&prev.real!=null&&tgt<cap&&tgt<17&&prev.real>=tgt+2&&now>=ts+0.75*need1(tgt)){ts+=Math.round(0.75*need1(tgt));upAt[tgt]=ts;tgt++;} }
+    // constrain
+    let k=tgt;
+    if(prev&&k>prev.k&&k>n) k=Math.max(n,prev.k);   // no overtaking; may share the hole with the group in front (up to its limit)                                   // stay behind the group in front
+    const ok=kk=>{if(kk===n) return true; const hn=sq[kk];
+      if((occ[hn]||0)>=capOf(cpar[hn-1]||4)) return false;                             // capacity
+      const la=leftAt[hn]; if(la!=null&&now<la+GAP_SEC) return false;                  // rule C: 5-min gap after group ahead left
+      return true;};
+    while(k>n&&!ok(k)) k--;
+    // when this group (estimated) left each hole it passed
+    let tt=s0, nd=need; if(teeBase){nd=need1; tt=t0; for(let i=0;i<n;i++) tt+=nd(i);} for(let i=n;i<k;i++){tt+=nd(i); if(upAt[i]==null) leftAt[sq[i]]=Math.max(leftAt[sq[i]]||0,tt);}   // early move-up into a cleared hole doesn't trigger the 5-min gap behind it
+    o.k=k; o.est=k>n;
+    const due=s0!=null?dueFromLast(g,cap):null; o.awaiting=!walk&&due!=null&&now>due+AWAIT_SEC;   // next batch overdue: estimate is held, show awaiting
+    const hn=sq[Math.min(17,k)]; occ[hn]=(occ[hn]||0)+1; prev={k,hole:hn,real:n};
+  });
+  return out;
+}
+function dueFromLast(g,tgt){ // rule E: last real score + minutes allowed for the holes in between
+  const n=realK(g), s0=lastScoreSec(g); if(s0==null) return null;
+  const sq=seq(g[0].tee), mins=MINUTES[courseOf(g)]||MINUTES.OPEN; let s=s0; for(let i=n;i<=tgt;i++) s+=mins[sq[i]-1]*60; return s;}
+function ocPlaceAll(D){ // identical to On course render: returns {HC:{course:{hole:[[m,g],...]}}, F:{m:{est,wait,await}}}
+  const nowM=toMin(new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Melbourne",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()));
+  const teed=t=>{const m=toMin(t);return m!=null&&nowM>=m+TEE_GRACE_MIN;};
+  const inplay={}, HC={}, F={};
+  Object.keys(D.groups).sort((a,b)=>a-b).forEach(m=>{const g=D.groups[m], n=realK(g), c=courseOf(g);
+    if(n>=18||(n===0&&!teed(g[0].time))) return; (inplay[c]=inplay[c]||[]).push([m,g]);});
+  Object.entries(inplay).forEach(([c,list])=>{
+    const CRx=Object.values(COURSES).find(x=>x.id===c), cp=(CRx&&CRx.par)||D.cpar;
+    const pl=placeCourse(list,cp); const H=HC[c]={};
+    { const occ2={}, ord=list.map(([m,g])=>({m,g,k:pl[m].k,t:lastScoreSec(g)||0})).sort((a,b)=>b.k-a.k||a.t-b.t);
+      ord.forEach(x=>{const sq=seq(x.g[0].tee); let k=Math.min(17,x.k);
+        while(k>0&&(occ2[sq[k]]||0)>=capOf(cp[sq[k]-1]||4)) k--;
+        if(k===0&&(occ2[sq[0]]||0)>=capOf(cp[sq[0]-1]||4)){pl[x.m].k=0; pl[x.m].tee=true; return;}   // 1st full: waiting on the tee
+        occ2[sq[k]]=(occ2[sq[k]]||0)+1; if(k<Math.min(17,x.k)){pl[x.m].k=k; pl[x.m].wait=true; if(k<pl[x.m].real) pl[x.m].est=false;}}); }
+    list.forEach(([m,g])=>{const o=pl[m], hn=seq(g[0].tee)[Math.min(17,o.k)];
+      F[m]={est:o.est&&!o.wait&&!o.tee,wait:!!o.wait,aw:o.awaiting,t:lastScoreSec(g)||0}; if(!o.tee)(H[hn]=H[hn]||[]).push([m,g]);});
+  });
+  return {HC,F};
+}
+
+// ===== projected cut (leading 50 professionals and ties after Round 2) =====
+
+// ===== helpers =====
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=v=>{const s=String(v??"").trim(); if(/^par$/i.test(s)||s==="E") return 0; const n=parseInt(s,10); return isNaN(n)?NaN:n;};
+const fmt=v=>isNaN(v)?"–":v===0?"E":(v>0?"+":"−")+Math.abs(v);
+const cls=v=>!isNaN(v)&&v<0?"u":"";
+const ord=n=>n+(n%100>=11&&n%100<=13?"th":({1:"st",2:"nd",3:"rd"}[n%10]||"th"));
+const CB=x=>x.cc&&x.twoC?`<span class="cb ${x.cc==="LEGENDS"?"l":"o"}">${x.cc==="LEGENDS"?"L":"O"}</span>`:"";
+const initials=n=>String(n||"").split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join("").toUpperCase();
+let DATA=null, PAGE=0, PANEL=0, PANELS=[], FEEDT="";
+// ===== build =====
+function build(s){
+  const E=(s.scores&&s.scores.scores_entry)||[];
+  let R=1; for(let r=ROUNDS;r>=1;r--){ if(E.some(p=>(p[`hole_scores_R${r}`]||"").replace(/[,\s]/g,""))){R=r;break;} }
+  const K=k=>`${k}_R${R}`;
+  const P=E.filter(p=>p[K("match")]).map(p=>{
+    const hs=(p[K("hole_scores")]||"").split(",").slice(0,18).map(v=>v.trim()), n=hs.filter(v=>v).length;
+    const C=COURSES[p[K("course_code")]||""]||null;
+    return {id:p.member_no||p.playing_name,name:p.playing_name,nat:p.nationality||"",tot:num(p.vspar),rd:n?num(p[K("vspar")]):NaN,n,
+      thru:n>=18?"F":n===0?(p[K("time")]||"–"):String(n),tee:p[K("tee")]||"1",match:p[K("match")],time:p[K("time")],
+      hs,times:(p[K("hole_times")]||"").split(",").slice(0,18).map(v=>v.trim()),cc:C?C.id:"",par:C?C.par:(s.course_par||"").split(",").slice(0,18).map(Number),
+      cname:C?C.name:"",am:/am/i.test(String(p.pro_ind||"")),img:String(p.image||"")==="Y"};});
+  const twoC=R<=2&&new Set(P.map(x=>x.cc).filter(Boolean)).size>1; P.forEach(x=>x.twoC=twoC);
+  const L=P.filter(x=>!isNaN(x.tot)).sort((a,b)=>a.tot-b.tot||b.n-a.n);
+  L.forEach(x=>{const i=L.findIndex(y=>y.tot===x.tot); x.pos=(L.filter(y=>y.tot===x.tot).length>1?"T":"")+(i+1);});
+  // cut
+  let cut=null; if(R<=2){const pros=L.filter(x=>!x.am); if(pros.length>CUT_N){const sc=pros[CUT_N-1].tot; cut={score:sc,made:pros.filter(x=>x.tot<=sc).length};}}
+  const done=R===2&&L.length&&L.every(x=>x.n>=18);
+  // teams
+  const TE=(s.team_scores&&s.team_scores.team_scores_entry)||[];
+  const teams=TE.map(t=>{const nm=String(t.name||"").split("&");return {pro:t.playing_name||nm[0],am:(nm[1]||"").trim(),tot:num(t.vspar),pos:(t.tied==="="?"T":"")+(t.pos||"")};}).filter(t=>!isNaN(t.tot)).sort((a,b)=>a.tot-b.tot);
+  // ticker: birdies and eagles with a time
+  const ev=[]; P.forEach(x=>x.hs.forEach((v,i)=>{if(!v) return; const d=+v-(x.par[i]||0); const t=x.times[i]; if(d<0&&t&&t!=="00:00") ev.push({t,x,h:i+1,d});}));
+  ev.sort((a,b)=>b.t.localeCompare(a.t));
+  const groups={}; P.forEach(x=>{(groups[x.match]=groups[x.match]||[]).push(x);});
+  return {s,R,P,L,cut,done,teams,ev:ev.slice(0,16),twoC,groups,cpar:(s.course_par||"").split(",").slice(0,18).map(Number)};
+}
+// ===== render =====
+function rowHTML(x,lead,below){
+  return `<div class="row${lead?" ld":""}${below?" bc":""}"><span><b>${esc(x.pos)}</b></span><span>${esc(x.name)}<i>${esc(x.nat)}</i>${CB(x)}</span><span class="r ${cls(x.tot)}"><b>${fmt(x.tot)}</b></span><span class="r ${cls(x.rd)}">${fmt(x.rd)}</span><span class=r>${esc(x.thru)}</span></div>`;}
+function drawLB(){
+  if(!DATA) return; const {L,cut,done,R}=DATA, pages=Math.max(1,Math.ceil(L.length/PAGE_SIZE)); if(PAGE>=pages) PAGE=0;
+  const slice=L.slice(PAGE*PAGE_SIZE,(PAGE+1)*PAGE_SIZE), best=L.length?L[0].tot:NaN;
+  let html=`<div class="row hd"><span>Pos</span><span>Player</span><span class=r>Total</span><span class=r>R${R}</span><span class=r>Thru</span></div>`, drawn=false;
+  // a cut line takes a row's height, so a page with the line shows 19 players + line
+  let rows=slice; const ci=cut?slice.findIndex(x=>x.tot>cut.score):-1;
+  if(cut&&ci>0&&(PAGE*PAGE_SIZE+ci)>=1&&L[PAGE*PAGE_SIZE+ci-1].tot<=cut.score) rows=slice.slice(0,PAGE_SIZE-1);
+  rows.forEach((x,i)=>{ if(cut&&!drawn&&x.tot>cut.score&&(PAGE*PAGE_SIZE+i)>0&&L[PAGE*PAGE_SIZE+i-1].tot<=cut.score){drawn=true; html+=`<div class=cutln>${done?"Cut":"Projected cut"} ${fmt(cut.score)} <small>· leading ${CUT_N} professionals and ties (${cut.made} players)</small></div>`;}
+    html+=rowHTML(x,x.tot===best,cut&&x.tot>cut.score);});
+  const el=document.getElementById("lbr"); el.innerHTML=html; el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade");
+  document.getElementById("pg").textContent=`Page ${PAGE+1} of ${pages} · ${PAGE*PAGE_SIZE+1}–${Math.min(L.length,(PAGE+1)*PAGE_SIZE)}`;
+}
+function photo(x,size){
+  const fs=Math.round(size*0.36), src=PHOTO_URL&&x.img?PHOTO_URL.replace("{id}",encodeURIComponent(x.id)):"";
+  return `<div class=ph style="width:${size}px;height:${size}px;font-size:${fs}px">${esc(initials(x.name))}${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:""}</div>`;}
+function drawLeader(){
+  if(!DATA) return; const {L}=DATA, el=document.getElementById("leader");
+  if(!L.length){el.innerHTML=`<div class=lt>Leader</div><div class=lm>Waiting for scores</div>`;return;}
+  const best=L[0].tot, ld=L.filter(x=>x.tot===best), next=L.find(x=>x.tot>best), by=next?next.tot-best:null;
+  if(ld.length===1){const x=ld[0];
+    el.innerHTML=`<div class=lt>Leader</div><div class=lrow>${photo(x,110)}<div><div class=ln>${esc(x.name)}<i>${esc(x.nat)}</i>${CB(x)}</div><div class=ls>${fmt(x.tot)}</div><div class=lm>R${DATA.R} ${fmt(x.rd)} · ${x.thru==="F"?"Finished":isNaN(+x.thru)?"Tees off "+esc(x.thru):"Thru "+esc(x.thru)}</div>${by?`<span class=lead>Leads by ${by}</span>`:""}</div></div>`;
+  } else if(ld.length<=3){
+    el.innerHTML=`<div class=lt>Tied for the lead · ${fmt(best)}</div><div class=lgrid style="grid-template-columns:repeat(${ld.length},1fr)">${ld.map(x=>`<div style="text-align:center">${photo(x,ld.length===2?110:90).replace("class=ph","class=ph style-c")}<div class=ln style="font-size:22px;margin-top:8px">${esc(x.name)}</div><div class=lm style="margin-top:2px">${esc(x.nat)} · ${x.thru==="F"?"F":"Thru "+esc(x.thru)}</div></div>`).join("")}</div>`;
+    el.querySelectorAll(".style-c").forEach(e=>{e.classList.remove("style-c");e.style.margin="0 auto";});
+  } else {
+    el.innerHTML=`<div class=lt>Leaders</div><div class=ls style="font-size:52px">${ld.length} tied on ${fmt(best)}</div><div class=lm style="font-size:20px;margin-top:10px;line-height:1.4">${ld.slice(0,6).map(x=>esc(x.name)).join(" · ")}${ld.length>6?` +${ld.length-6} more`:""}</div>`;
+  }
+}
+function panelHot(){const {P,R}=DATA; const hot=P.filter(x=>x.n>0&&!isNaN(x.rd)&&x.rd<0).sort((a,b)=>a.rd-b.rd||b.n-a.n).slice(0,6);
+  return `<h3>Hot rounds <small>Round ${R}</small></h3><div class="prow hd"><span>Player</span><span class=r>R${R}</span><span class=r>Thru</span></div>`+(hot.length?hot.map(x=>`<div class=prow><span>${esc(x.name)}<i>${esc(x.nat)}</i>${CB(x)}</span><span class=r><span class="pill ${cls(x.rd)}">${fmt(x.rd)}</span></span><span class=r>${esc(x.thru)}</span></div>`).join(""):`<div class=empty>No one under par for the round yet.</div>`);}
+function panelMarq(){const {P}=DATA; const mp=MARQUEE_PLAYERS.map(n=>P.find(x=>x.name===n)).filter(Boolean).sort((a,b)=>(isNaN(a.tot)?999:a.tot)-(isNaN(b.tot)?999:b.tot));
+  return `<h3>Marquee players</h3><div class="prow hd" style="grid-template-columns:64px minmax(0,1fr) 80px 70px"><span>Pos</span><span>Player</span><span class=r>Total</span><span class=r>Thru</span></div>`+mp.map(x=>`<div class=prow style="grid-template-columns:64px minmax(0,1fr) 80px 70px"><span><b>${esc(x.pos||"–")}</b></span><span>${esc(x.name)}${CB(x)}</span><span class="r ${cls(x.tot)}"><b>${fmt(x.tot)}</b></span><span class=r>${esc(x.thru)}</span></div>`).join("");}
+function panelTeam(){const {teams}=DATA; const t8=teams.slice(0,8);
+  return `<h3>Team leaderboard <small>Top 8</small></h3><div class="prow hd" style="grid-template-columns:64px minmax(0,1fr) 80px"><span>Pos</span><span>Pro &amp; amateur</span><span class=r>Total</span></div>`+(t8.length?t8.map(t=>`<div class=prow style="grid-template-columns:64px minmax(0,1fr) 80px"><span><b>${esc(t.pos)}</b></span><span>${esc(t.pro)}<i>${esc(t.am)}</i></span><span class="r ${cls(t.tot)}"><b>${fmt(t.tot)}</b></span></div>`).join(""):`<div class=empty>No team scores yet.</div>`);}
+function panel18(){const {P,R,twoC}=DATA;
+  const course=twoC?"OPEN":null, seq=t=>t=="10"?[10,11,12,13,14,15,16,17,18,1,2,3,4,5,6,7,8,9]:[...Array(18)].map((_,i)=>i+1);
+  const G={}; P.filter(x=>!course||x.cc===course).forEach(x=>(G[x.match]=G[x.match]||[]).push(x));
+  const on=Object.entries(G).filter(([m,g])=>{const n=Math.max(...g.map(x=>x.n)); return n<18&&seq(g[0].tee)[n]===18;}).map(([m,g])=>{const n=Math.max(...g.map(x=>x.n)), sq=seq(g[0].tee), t=n>0?g.map(x=>x.times[sq[n-1]-1]||"").filter(v=>v&&v!=="00:00").sort().pop()||"":"";return {m,g,t};}).sort((a,b)=>a.t.localeCompare(b.t)).slice(0,2);
+  const C=twoC?COURSES["052"]:null;
+  return `<h3>18th hole <small>${C?"Open Course · ":""}Par ${C?C.par[17]:"–"}${C?" · "+C.len[17]+"m":""}</small></h3>`+(on.length?on.map((a,i)=>`<div class="gbox${i?" ap":""}"><div class=gt><span>${i||on.length===1?"Approaching":"On the green"}</span><span>Group ${esc(a.m)}</span></div>${a.g.map(x=>`<div class=prow style="padding:0 12px"><span>${esc(x.name)}<i>${esc(x.nat)}</i></span><span class="r ${cls(x.tot)}"><b>${fmt(x.tot)}</b></span><span class=r>${esc(x.pos||"")}</span></div>`).join("")}</div>`).join(""):`<div class=empty>No group on the 18th right now.</div>`);}
+PANELS=[panelHot,panelTeam];
+function drawApp(){ if(!DATA) return;
+  const PL=ocPlaceAll(DATA), ids=DATA.twoC?["OPEN","LEGENDS"]:["OPEN"];
+  document.getElementById("app").innerHTML=ids.map(cid=>{
+    const C=Object.values(COURSES).find(c=>c.id===cid), H=(PL.HC[cid]||{})[18]||[];
+    const g=H.map(([m,gr])=>({m,g:gr,f:PL.F[m]})).sort((a,b)=>(a.f.wait-b.f.wait)||(a.f.t-b.f.t));
+    const kind=i=>g.length>1&&i===0?["on","On the green"]:(g.length===3&&i===2?["ap","On the tee"]:["ap","Approaching"]);
+    const tags=f=>`${f.est?" <span class=tg>est.</span>":""}${f.wait?" <span class=tg>Waiting</span>":""}`;
+    return `<div class=apb><div class=aph><span class=apn>18</span><span><b>${DATA.twoC?(cid==="OPEN"?"Open":"Legends")+" · ":""}18th</b> <small>Par ${C?C.par[17]:"–"} · ${C?C.len[17]:""}m</small></span></div>`+
+      (g.length?g.map((a,i)=>{const [k,t]=kind(i);return `<div class="apg ${k}"><div class=apt><span>${t}</span><span>Group ${esc(a.m)}${tags(a.f)}</span></div>${a.g.map(x=>{const L=DATA.L.find(y=>y.id===x.id);return `<div class=apr><span>${esc(x.name)}<i>${esc(x.nat)}</i></span><span class="r ${cls(x.tot)}"><b>${fmt(x.tot)}</b></span><span class=r>${esc(L?L.pos:"")}</span></div>`;}).join("")}</div>`;}).join("")
+       :`<div class=apnone>No group on the 18th right now</div>`)+`</div>`;}).join("");
+}
+
+function drawPanel(){ if(!DATA) return; const el=document.getElementById("panel"); el.style.display=""; if(el.clientHeight&&el.clientHeight<230){el.style.display="none";return;} /* 18th boxes busy: no room for a full panel */ el.innerHTML=PANELS[PANEL%PANELS.length]()+`<div class=dots>${PANELS.map((_,i)=>`<span class="${i===PANEL%PANELS.length?"on":""}"></span>`).join("")}</div>`; el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade");}
+function drawTick(){ if(!DATA) return; const ev=DATA.ev; const one=ev.length?ev.map(e=>`<span class="${e.d<=-2?"eg":""}"><b>${e.d<=-2?(e.d<=-3?"Albatross":"Eagle"):"Birdie"}</b> · ${esc(e.x.name)} · ${ord(e.h)} <span style="opacity:.6">${esc(e.t)}</span></span>`).join(""):`<span>No birdies yet this round.</span>`;
+  const el=document.getElementById("tick"); const nh=one+one; if(el.dataset.k!==nh){el.dataset.k=nh; el.innerHTML=nh; el.style.setProperty("--dur",Math.max(40,ev.length*7)+"s");}}
+function drawTop(){ if(!DATA) return; const s=DATA.s;
+  document.getElementById("title").textContent=s.full_name||"Victorian PGA Championship";
+  document.getElementById("rd").textContent=`Round ${DATA.R}${DATA.done?" · Complete":" · Live"}`;
+  document.getElementById("upd").innerHTML=`Feed ${esc(s.local_time_name||"")}<br>Updated ${new Date().toLocaleTimeString("en-AU",{timeZone:"Australia/Melbourne",hour:"numeric",minute:"2-digit"})}`;}
+function clock(){document.getElementById("clk").textContent=new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Melbourne",hour:"numeric",minute:"2-digit"}).format(new Date());}
+async function load(){try{const r=await fetch(FEED,{cache:"no-store"}); if(!r.ok) throw 0; const s=await r.json(); DATA=build(s); drawTop(); drawLB(); drawLeader(); drawApp(); drawPanel(); drawTick();}catch(e){}}
+function fit(){const st=document.getElementById("stage"), k=Math.min(innerWidth/1920,innerHeight/1080); st.style.transform=`scale(${k})`; st.style.left=((innerWidth-1920*k)/2)+"px"; st.style.top=((innerHeight-1080*k)/2)+"px";}
+addEventListener("resize",fit); fit(); clock(); load();
+setInterval(load,REFRESH_SEC*1000); setInterval(clock,10000);
+setInterval(()=>{PAGE++; drawLB();},PAGE_SEC*1000);
+setInterval(()=>{PANEL++; drawPanel();},PANEL_SEC*1000);
+</script></body></html>
