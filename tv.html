@@ -152,7 +152,15 @@ body.idle,body.idle *{cursor:none!important}
 .pcm{font-size:14px;font-weight:600;color:#555}
 .pcs{font-size:36px;font-weight:900;color:#00305E;line-height:1.1}.pcs.u{color:#C8102E}
 .panel.r3h{display:block}
-.side:has(.app.r3) .rot{grid-template-rows:auto 1fr}
+
+
+/* Round 3: the rotating area keeps the full height; the two photo-card boxes split it equally */
+#stage .main{grid-template-rows:minmax(0,1fr)}
+#stage .side{height:100%;min-height:0;overflow:hidden}
+#stage .rot{height:100%;min-height:0;grid-template-rows:minmax(0,1fr)!important}
+#stage .app.r3{height:100%;min-height:0}
+#stage .app.r3 .pbx{flex:1 1 0;min-height:0}
+#stage .app.r3 .pcg{align-content:center}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class=logo src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><div class="clk" id="clk"></div></div>
@@ -352,7 +360,7 @@ function drawLeader(){
   if(ld.length===1){const x=ld[0];
     el.innerHTML=`<div class=lt>Leader</div><div class=lrow>${photo(x,160)}<div style="flex:1;min-width:0"><div class=ln>${esc(x.name)}<i>${esc(x.nat)}</i>${CB(x)}</div><div class=lm>R${DATA.R} ${fmt(x.rd)} · ${x.thru==="F"?"Finished":isNaN(+x.thru)?"Tees off "+esc(x.thru):"Thru "+esc(x.thru)}</div>${by?`<span class=lead>Leads by ${by}</span>`:""}</div><div class="sblk one"><small>TOTAL</small><b>${fmt(x.tot)}</b></div></div>`;
   } else if(ld.length<=3){
-    el.innerHTML=`<div class=lt>Tied for the lead · ${fmt(best)}</div><div class=lgrid style="grid-template-columns:repeat(${ld.length},minmax(0,1fr))">${ld.map(x=>`<div style="text-align:center"><div class=phc>${photo(x,ld.length===2?130:110)}</div><div class="ln tl${ld.length}" style="margin-top:8px">${esc(x.name)}</div><div class=lm style="margin-top:2px">${esc(x.nat)} · ${x.thru==="F"?"F":"Thru "+esc(x.thru)}</div><div class="sblk t${ld.length}"><small>TOTAL</small><b>${fmt(x.tot)}</b></div></div>`).join("")}</div>`;
+    el.innerHTML=`<div class=lt>Tied for the lead · ${fmt(best)}</div><div class=lgrid style="grid-template-columns:repeat(${ld.length},minmax(0,1fr))">${ld.map(x=>`<div style="text-align:center"><div class=phc>${photo(x,ld.length===2?130:110)}</div><div class="ln tl${ld.length}" style="margin-top:8px">${esc(x.name)}</div><div class=lm style="margin-top:2px">${esc(x.nat)} · ${x.thru==="F"?"F":isNaN(+x.thru)?"Tees off "+esc(x.thru):"Thru "+esc(x.thru)}</div><div class="sblk t${ld.length}"><small>TOTAL</small><b>${fmt(x.tot)}</b></div></div>`).join("")}</div>`;
   } else {
     el.innerHTML=`<div class=lt>Leaders</div><div class=ls style="font-size:52px">${ld.length} tied on ${fmt(best)}</div><div class=lm style="font-size:20px;margin-top:10px;line-height:1.4">${ld.slice(0,6).map(x=>esc(x.name)).join(" · ")}${ld.length>6?` +${ld.length-6} more`:""}</div>`;
   }
