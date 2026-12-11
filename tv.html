@@ -333,8 +333,8 @@ function drawApp(){ if(!DATA) return;
   const PL=ocPlaceAll(DATA), ids=DATA.twoC?["OPEN","LEGENDS"]:["OPEN"];
   document.getElementById("app").innerHTML=ids.map(cid=>{
     const C=Object.values(COURSES).find(c=>c.id===cid), H=(PL.HC[cid]||{})[18]||[];
-    const g=H.map(([m,gr])=>({m,g:gr,f:PL.F[m]})).sort((a,b)=>(a.f.wait-b.f.wait)||(a.f.t-b.f.t));
-    const kind=i=>g.length>1&&i===0?["on","On the green"]:(g.length===3&&i===2?["ap","On the tee"]:["ap","Approaching"]);
+    const g=H.map(([m,gr])=>({m,g:gr,f:PL.F[m]})).sort((a,b)=>(a.f.wait-b.f.wait)||(a.f.t-b.f.t)).slice(0,2);   /* TV boxes: max 2 groups */
+    const kind=i=>g.length>1&&i===0?["on","On the green"]:["ap","Approaching"];
     const tags=f=>`${f.est?" <span class=tg>est.</span>":""}${f.wait?" <span class=tg>Waiting</span>":""}`;
     return `<div class=apb><div class=aph><span class=apn>18</span><span><b>${DATA.twoC?(cid==="OPEN"?"Open":"Legends")+" · ":""}18th</b> <small>Par ${C?C.par[17]:"–"} · ${C?C.len[17]:""}m</small></span></div>`+
       (g.length?g.map((a,i)=>{const [k,t]=kind(i);return `<div class="apg ${k}"><div class=apt><span>${t}</span><span>Group ${esc(a.m)}${tags(a.f)}</span></div>${a.g.map(x=>{const L=DATA.L.find(y=>y.id===x.id);return `<div class=apr><span>${esc(x.name)}<i>${esc(x.nat)}</i></span><span class="r ${cls(x.tot)}"><b>${fmt(x.tot)}</b></span><span class=r>${esc(L?L.pos:"")}</span></div>`;}).join("")}</div>`;}).join("")
