@@ -18,7 +18,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#001E3C;font-family:"I
 .lbh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
 .lbh h2{margin:0;font-size:30px;color:#00305E}
 .pg{font-size:20px;font-weight:700;color:#00305E;background:#E6F7FD;border-radius:6px;padding:4px 12px}
-.row{display:grid;grid-template-columns:130px minmax(0,1fr) 130px 120px 120px;align-items:center;gap:16px;height:var(--rh,72px);padding:0 12px;border-bottom:1px solid #E0DED8;font-size:var(--fs,38px)}
+.row{display:grid;grid-template-columns:130px minmax(0,1fr) 110px 130px 120px 120px;align-items:center;gap:16px;height:var(--rh,72px);padding:0 12px;border-bottom:1px solid #E0DED8;font-size:var(--fs,38px)}
 .row>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .row.hd{height:44px;font-size:20px;font-weight:700;color:#00305E;border-bottom:3px solid #00305E}
 .row .r{text-align:right}
@@ -169,6 +169,9 @@ body.idle,body.idle *{cursor:none!important}
 .tick .tr .tk-bi b{color:#7FD8F5}
 .tick .tr .tk-mv b{color:#3DDC84}
 .tick .tr .tk-db b{color:#FF6B6B}
+
+.row .c{text-align:center}
+.mvu{color:#0a8a3a;font-weight:800;font-size:.8em}.mvd{color:#C62828;font-weight:800;font-size:.8em}.mvn{color:#999;font-size:.8em}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class=logo src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><div class="clk" id="clk"></div></div>
@@ -355,8 +358,9 @@ function build(s){
   return {s,R,P,L,cut,done,teams,ev:ev.slice(0,20),twoC,groups,cpar:(s.course_par||"").split(",").slice(0,18).map(Number)};
 }
 // ===== render =====
+function mvTV(x){ if(!x.n||!x.spos||!x.pos) return `<span class=mvn>–</span>`; const a=parseInt(String(x.spos).replace("T",""),10), b=parseInt(String(x.pos).replace("T",""),10); if(!a||!b||a===b) return `<span class=mvn>–</span>`; return a>b?`<span class=mvu>▲${a-b}</span>`:`<span class=mvd>▼${b-a}</span>`; }
 function rowHTML(x,lead,below){
-  return `<div class="row${lead?" ld":""}${below?" bc":""}"><span><b>${esc(x.pos)}</b></span><span>${esc(x.name)}<i>${esc(x.nat)}</i>${CB(x)}</span><span class="r ${cls(x.tot)}"><b>${fmt(x.tot)}</b></span><span class="r ${cls(x.rd)}">${fmt(x.rd)}</span><span class=r>${esc(x.thru)}</span></div>`;}
+  return `<div class="row${lead?" ld":""}${below?" bc":""}"><span><b>${esc(x.pos)}</b></span><span>${esc(x.name)}<i>${esc(x.nat)}</i>${CB(x)}</span><span class=c>${mvTV(x)}</span><span class="r ${cls(x.tot)}"><b>${fmt(x.tot)}</b></span><span class="r ${cls(x.rd)}">${fmt(x.rd)}</span><span class=r>${esc(x.thru)}</span></div>`;}
 let PAGES_N=1;
 function drawLB(){ // builds every page into one track; scroll() moves between them
   if(!DATA) return; const {L,cut,done,R}=DATA, best=L.length?L[0].tot:NaN;
@@ -366,15 +370,15 @@ function drawLB(){ // builds every page into one track; scroll() moves between t
     items.push(rowHTML(x,x.tot===best,done&&cut&&x.tot>cut.score)); /* fade only once the cut is confirmed */ });
   { const inn=new Set(L.map(x=>x.id)), mc=MC.filter(x=>!inn.has(x.id)&&!isNaN(x.tot)).sort((a,b)=>a.tot-b.tot);
     if(mc.length){ const cs=Math.max(...L.map(x=>x.tot)); if(!drawn) items.push(`<div class=cutln>Cut ${fmt(cs)} <small>· ${mc.length} players missed the cut</small></div>`);
-      mc.forEach(x=>items.push(`<div class="row bc"><span><b>MC</b></span><span>${esc(x.name)}<i>${esc(x.nat)}</i></span><span class="r ${cls(x.tot)}"><b>${fmt(x.tot)}</b></span><span class=r>${fmt(x.r2)}</span><span class=r>F</span></div>`)); } }
+      mc.forEach(x=>items.push(`<div class="row bc"><span><b>MC</b></span><span>${esc(x.name)}<i>${esc(x.nat)}</i></span><span class=c></span><span class="r ${cls(x.tot)}"><b>${fmt(x.tot)}</b></span><span class=r>${fmt(x.r2)}</span><span class=r>F</span></div>`)); } }
   const pages=[]; for(let k=0;k<items.length;k+=PAGE_SIZE) pages.push(items.slice(k,k+PAGE_SIZE));
   // balance: if the last page is short, share the last two pages' rows evenly
-  if(pages.length>=2&&pages[pages.length-1].length<PAGE_SIZE){const a=pages.pop(), b=pages.pop(), all=b.concat(a), half=Math.ceil(all.length/2); pages.push(all.slice(0,half), all.slice(half));}
+  /* no balancing: 10 per page, the last page holds whatever is left */
   PAGES_N=Math.max(1,pages.length); if(PAGE>=PAGES_N) PAGE=0;
   // first/last player number shown on each page (for the marker)
   let c=0; DATA.pgRange=pages.map(pg=>{const n=pg.filter(s=>s.startsWith("<div class=\"row")).length; const a=c+1; c+=n; return [a,c];});
   const el=document.getElementById("lbr");
-  if(!el.dataset.built){el.dataset.built="1"; el.innerHTML=`<div class="row hd"><span>Pos</span><span>Player</span><span class=r>Total</span><span class=r>R${R}</span><span class=r>Thru</span></div><div class=vp id=vp><div class=trk id=trk></div></div>`;}
+  if(!el.dataset.built){el.dataset.built="1"; el.innerHTML=`<div class="row hd"><span>Pos</span><span>Player</span><span class=c>Move</span><span class=r>Total</span><span class=r>R${R}</span><span class=r>Thru</span></div><div class=vp id=vp><div class=trk id=trk></div></div>`;}
   const hd=el.querySelector?el.querySelector(".row.hd"):null; if(hd) hd.children&&hd.children[3]&&(hd.children[3].textContent="R"+R);
   const trk=document.getElementById("trk"); trk.innerHTML=pages.map(pg=>`<div class=pgb>${pg.join("")}</div>`).join("");
   trk.style.transition="none"; trk.style.transform=`translateY(${-PAGE*PAGE_H}px)`;   // score refresh: stay on the same page, no jump
@@ -497,6 +501,6 @@ function fit(){ // fill the width: scale by height, stretch the layout sideways 
 addEventListener("resize",fit);
 let _idle=null; const _wake=()=>{document.body.classList.remove("idle"); clearTimeout(_idle); _idle=setTimeout(()=>document.body.classList.add("idle"),3000);}; addEventListener("mousemove",_wake); _wake(); fit(); clock(); load();
 setInterval(load,REFRESH_SEC*1000); setInterval(clock,10000);
-setInterval(nextPage,(PAGE_SEC+SCROLL_SEC)*1000);   // scroll 3s, then hold 15s
+(function cycle(){ const last=PAGE+1>=PAGES_N; setTimeout(()=>{ nextPage(); cycle(); },((last?PAGE_SEC/2:PAGE_SEC)+SCROLL_SEC)*1000); })();   /* 15s hold, last page 7.5s */
 setTimeout(rotate,VIEW_SEC[0]*1000);   // 18th holes 20s, Hot rounds 10s, Team top 8 10s
 </script></body></html>
