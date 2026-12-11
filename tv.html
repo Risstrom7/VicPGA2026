@@ -440,7 +440,7 @@ function drawApp(){ if(!DATA) return; if(DATA.R>=3){ drawR3(); return; }
 
 let VIEW=0; const VIEW_SEC=[20,10,10];
 function drawPanel(){ if(!DATA) return; const app=document.getElementById("app"), el=document.getElementById("panel");
-  if(DATA.R>=3){ app.style.display=""; app.classList.add("r3"); if(app.dataset.r3==="hot"){ el.style.display=""; el.classList.add("r3h"); el.innerHTML=panelHot(); } else { el.style.display="none"; } return; }
+  if(DATA.R>=3) app.classList.add("r3");   /* Round 3+: same rotation as Rounds 1-2 (tee + 18th, Hot rounds, Team top 8) */
   if(VIEW===0){ app.style.display=""; el.style.display="none"; return; }
   app.style.display="none"; el.style.display=""; el.innerHTML=(VIEW===1?panelHot:panelTeam)(); el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
 function rotate(){ VIEW=(VIEW+1)%3; drawPanel(); setTimeout(rotate,VIEW_SEC[VIEW]*1000); }
