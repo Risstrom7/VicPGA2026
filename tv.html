@@ -421,7 +421,26 @@ async function loadMC(s){ const E=(s.scores&&s.scores.scores_entry)||[]; if(+(s.
   try{ const [a,b]=await Promise.all([fetch(B+"scores-PG1SRC01.json",{cache:"no-store"}).then(r=>r.json()),fetch(B+"scores-PG2SRC02.json",{cache:"no-store"}).then(r=>r.json())]);
     const A=new Map(((a.scores||{}).scores_entry||[]).map(p=>[p.member_no,p]));
     MC=((b.scores||{}).scores_entry||[]).map(q=>{const r1=A.get(q.member_no)||{}; const v1=num(r1.vspar_R1), v2=num(q.vspar_R2); return {id:q.member_no,name:q.playing_name,nat:q.nationality||"",tot:(isNaN(v1)||isNaN(v2))?NaN:v1+v2,r1:v1,r2:v2};}); }catch(e){} }
-async function load(){try{const r=await fetch(FEED,{cache:"no-store"}); if(!r.ok) throw 0; const s=await r.json(); await loadMC(s); DATA=build(s); drawTop(); drawLB(); drawLeader(); drawApp(); drawPanel(); drawTick();}catch(e){}}
+
+// ===== next round from the draw: if the scores feed hasn't got the next round's tee times yet, take them from the published draw =====
+let NDRAW=null, NDRAW_R=0, NDRAW_T=0;
+async function withNextDraw(s){ try{
+  const E=(s.scores&&s.scores.scores_entry)||[]; let last=0; for(let r=4;r>=1;r--){ if(E.some(p=>p[`match_R${r}`])){last=r;break;} }
+  const nr=last+1; if(!last||nr>4) return s;
+  if(NDRAW_R!==nr||Date.now()-NDRAW_T>60000){ NDRAW_T=Date.now(); NDRAW_R=nr;
+    const u=`https://api.aus.ocs-software.com/pgaaus/cache/aus/2026/2026-1061-draw-r${nr}-draw.json`;
+    const d=await fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null); NDRAW=(d&&d.draw&&d.draw.draw_entry)||null; }
+  if(!NDRAW||!NDRAW.length) return s;
+  const by=new Map(NDRAW.map(e=>[e.playerno,e])); let n=0;
+  const E2=E.map(p=>{const e=by.get(p.member_no); if(!e) return p; n++; const q=Object.assign({},p);
+    q[`match_R${nr}`]=e.match; q[`tee_R${nr}`]=e.tee||"1"; q[`time_R${nr}`]=e.time; q[`place_R${nr}`]=e.place||"";
+    if(nr>=3){ q[`course_code_R${nr}`]="052"; q[`course_R${nr}`]="OPEN"; } return q;});
+  if(!n) return s; const c=Object.assign({},s); c.scores=Object.assign({},s.scores,{scores_entry:E2});
+  const T=(s.team_scores&&s.team_scores.team_scores_entry)||null;
+  if(T){ c.team_scores=Object.assign({},s.team_scores,{team_scores_entry:T.map(t=>{const e=by.get(t.member_no); if(!e) return t; const q=Object.assign({},t); q[`match_R${nr}`]=e.match; q[`tee_R${nr}`]=e.tee||"1"; q[`time_R${nr}`]=e.time; if(nr>=3) q[`course_R${nr}`]="OPEN"; return q;})}); }
+  return c; }catch(e){ return s; } }
+let _LSEQ=0;
+async function load(){const _me=++_LSEQ; try{const r=await fetch(FEED,{cache:"no-store"}); if(!r.ok) throw 0; let s=await r.json(); s=await withNextDraw(s); await loadMC(s); if(_me!==_LSEQ) return; DATA=build(s); drawTop(); drawLB(); drawLeader(); drawApp(); drawPanel(); drawTick();}catch(e){}}
 function fit(){ // fill the width: scale by height, stretch the layout sideways (min 1600 design px wide)
   const st=document.getElementById("stage"); let k=innerHeight/1080, w=innerWidth/k, top=0;
   if(w<1600){k=innerWidth/1600; w=1600; top=(innerHeight-1080*k)/2;}
