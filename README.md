@@ -11,7 +11,7 @@ Overview · Full Leaderboard · On course – Open / On course – Legends (Roun
 
 ## Updating
 Replace `index.html` with the new version and commit. The site updates once GitHub Pages / Netlify redeploys.
-The current build is shown in the top bar (e.g. "Build 11 Dec 19:00 (tv 19:00)").
+The current build is shown in the top bar (e.g. "Build 11 Dec 19:05").
 
 ## Settings (top of each tab's script inside index.html)
 - `SEASON`, `TOURN`, `START_DATE` – event to show
@@ -34,4 +34,4 @@ To show it on a TV:
 
 Smart TV: open the same link in the TV's own browser. This is usually more reliable than casting a browser tab.
 
-Player photos: built into tv.html, so there's no photos folder to upload. Included: Daniel Gale, Justin Warren, Lachlan Barker, Ben Eccles, Matt Jager, Brett Rankin, Will Florimo, David Micheluzzi, Connor McDade. Players without a photo show initials. To add more, send the photos: a new index.html (Overview leader strip) and tv.html will be made, and both need uploading.
+Player photos: built into tv.html, so there's no photos folder to upload. Included: Daniel Gale, Justin Warren, Lachlan Barker, Ben Eccles, Matt Jager, Brett Rankin, Will Florimo, David Micheluzzi, Connor McDade, Andre Lautee, James Marchesani, Marc Leishman, Josh Armstrong, Nathan Barbieri, Brett Coletta, Jake McLeod. Players without a photo show initials. To add more, send the photos: a new index.html (Overview leader strip) and tv.html will be made, and both need uploading.
