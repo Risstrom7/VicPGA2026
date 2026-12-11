@@ -172,11 +172,28 @@ body.idle,body.idle *{cursor:none!important}
 
 .row .c{text-align:center}
 .mvu{color:#0a8a3a;font-weight:800;font-size:.8em}.mvd{color:#C62828;font-weight:800;font-size:.8em}.mvn{color:#999;font-size:.8em}
+
+.lb{position:relative}
+#pop{position:absolute;inset:0;z-index:20;border-radius:12px;overflow:hidden;padding:32px 44px;display:none;flex-direction:column;color:#00305E;opacity:0;transition:opacity .5s}
+#pop.on{display:flex}#pop.vis{opacity:1}
+#pop.eg{background:linear-gradient(135deg,#FFE27A,#FFC400 55%,#E8A800)}
+#pop.hio{background:linear-gradient(135deg,#00BAEE,#0091C4 60%,#00305E);color:#fff}
+#pop .burst{position:absolute;right:-180px;top:-180px;width:690px;height:690px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.45),rgba(255,255,255,0) 70%)}
+#pop .al{font-size:118px;font-weight:900;letter-spacing:3px;text-transform:uppercase;line-height:1;position:relative}
+#pop .body{display:flex;gap:46px;align-items:center;margin-top:28px;position:relative;flex:1}
+#pop .ph{width:375px;height:375px;border-radius:50%;border:12px solid #fff;overflow:hidden;flex:0 0 auto;background:#00305E;color:#fff;display:flex;align-items:center;justify-content:center;font-size:130px;font-weight:900;box-shadow:0 9px 30px rgba(0,0,0,.25)}
+#pop .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+#pop .nm{font-size:68px;font-weight:900;line-height:1.05}#pop .nm i{font-style:normal;font-size:33px;font-weight:700;opacity:.7;margin-left:12px}
+#pop .hole{font-size:36px;font-weight:700;margin-top:9px;opacity:.85}
+#pop .shot{font-size:144px;font-weight:900;line-height:.9;margin-top:18px}
+#pop .stats{display:flex;gap:18px;margin-top:24px}#pop .stats div{background:#00305E;color:#fff;border-radius:12px;padding:9px 21px;min-width:150px}
+#pop.hio .stats div{background:#fff;color:#00305E}
+#pop .stats span{display:block;font-size:18px;font-weight:800;letter-spacing:1.5px;color:#00BAEE;text-transform:uppercase}#pop .stats b{font-size:45px;font-weight:900}#pop .stats small{font-size:22px;font-weight:800;color:#3DDC84;margin-left:9px}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class=logo src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><div class="clk" id="clk"></div></div>
  <div class="main">
-  <div class="lb"><div class="lbh"><h2>Leaderboard</h2></div><div id="lbr"></div></div>
+  <div class="lb"><div class="lbh"><h2>Leaderboard</h2></div><div id="lbr"></div><div id="pop"></div></div>
   <div class="side"><div class="leader" id="leader"></div><div class="rot" id="rot"><div class="app" id="app"></div><div class="panel" id="panel"></div></div></div>
  </div>
  <div class="tick"><span class="lab">Latest</span><div class="tw"><div class="tr" id="tick"></div></div></div>
@@ -387,7 +404,7 @@ function drawLB(){ // builds every page into one track; scroll() moves between t
 const PAGE_H=720;                 // 12 rows x 60px
 const SCROLL_SEC=3;               // scroll time between pages
 function setMarker(){ return; if(!DATA||!DATA.pgRange) return; const r=DATA.pgRange[PAGE]||[0,0]; document.getElementById("pg").textContent=`Page ${PAGE+1} of ${PAGES_N} · ${r[0]}–${r[1]}`; }
-function nextPage(){ if(!DATA) return; const trk=document.getElementById("trk"), vp=document.getElementById("vp");
+function nextPage(){ if(!DATA||POP_ON) return; const trk=document.getElementById("trk"), vp=document.getElementById("vp");
   if(PAGE+1<PAGES_N){ PAGE++; trk.style.transition=`transform ${SCROLL_SEC}s ease-in-out`; trk.style.transform=`translateY(${-PAGE*PAGE_H}px)`; setTimeout(setMarker,SCROLL_SEC*1000); }
   else { // last page: fade back to the top
     vp.style.transition="opacity .6s"; vp.style.opacity="0";
@@ -492,8 +509,28 @@ async function withNextDraw(s){ try{
   const T=(s.team_scores&&s.team_scores.team_scores_entry)||null;
   if(T){ c.team_scores=Object.assign({},s.team_scores,{team_scores_entry:T.map(t=>{const e=by.get(t.member_no); if(!e) return t; const q=Object.assign({},t); q[`match_R${nr}`]=e.match; q[`tee_R${nr}`]=e.tee||"1"; q[`time_R${nr}`]=e.time; if(nr>=3) q[`course_R${nr}`]="OPEN"; return q;})}); }
   return c; }catch(e){ return s; } }
+
+/* ===== eagle / albatross / hole-in-one pop-up (15 s each, one after another) ===== */
+const POP_SEC=15; let POP_SEEN=null, POP_Q=[], POP_ON=false;
+function popScan(){ if(!DATA||!DATA.P) return; const fresh=POP_SEEN===null; if(fresh) POP_SEEN=new Set();
+  DATA.P.forEach(x=>{ x.hs.forEach((v,i)=>{ if(!v) return; const d=+v-(x.par[i]||0); if(!(+v===1||d<=-2)) return;
+    const key=`${x.id}|${DATA.R}|${i}`; if(POP_SEEN.has(key)) return; POP_SEEN.add(key);
+    if(!fresh) POP_Q.push({x,i,v:+v,kind:+v===1?"hio":"eg",label:+v===1?"Hole in one!":d<=-3?"Albatross!":"Eagle!"}); }); });
+  if(!POP_ON) popNext(); }
+function popNext(){ const el=document.getElementById("pop"); const e=POP_Q.shift();
+  if(!e){ POP_ON=false; el.classList.remove("vis"); setTimeout(()=>{ if(!POP_ON) el.classList.remove("on","eg","hio"); },500); return; }
+  POP_ON=true; const cur=(DATA.P||[]).find(y=>y.id===e.x.id)||e.x, C=Object.values(COURSES).find(c=>c.id===cur.cc)||COURSES["052"];
+  const ph=PHOTOS_EMB[cur.id]?`<img src="${PHOTOS_EMB[cur.id]}">`:esc(initials(cur.name));
+  const a=parseInt(String(cur.spos||"").replace("T",""),10), b=parseInt(String(cur.pos||"").replace("T",""),10), mv=a&&b&&a>b?`<small>▲${a-b}</small>`:"";
+  el.className="on "+e.kind;
+  el.innerHTML=`<div class=burst></div><div class=al>${e.label}</div><div class=body><div class=ph>${ph}</div><div class=info>
+   <div class=nm>${esc(cur.name)} <i>${esc(cur.nat)}</i></div><div class=hole>${ord(e.i+1)} hole · Par ${C.par[e.i]} · ${C.len[e.i]}m</div>
+   <div class=shot>${e.v}</div>
+   <div class=stats><div><span>Round</span><b>${fmt(cur.rd)}</b></div><div><span>Total</span><b>${fmt(cur.tot)}</b></div><div><span>Position</span><b>${esc(cur.pos)}</b>${mv}</div></div></div></div>`;
+  requestAnimationFrame(()=>el.classList.add("vis"));
+  setTimeout(()=>{ el.classList.remove("vis"); setTimeout(popNext,550); },POP_SEC*1000); }
 let _LSEQ=0;
-async function load(){const _me=++_LSEQ; try{const r=await fetch(FEED,{cache:"no-store"}); if(!r.ok) throw 0; let s=await r.json(); s=await withNextDraw(s); await loadMC(s); if(_me!==_LSEQ) return; DATA=build(s); drawTop(); drawLB(); drawLeader(); drawApp(); drawPanel(); drawTick();}catch(e){}}
+async function load(){const _me=++_LSEQ; try{const r=await fetch(FEED,{cache:"no-store"}); if(!r.ok) throw 0; let s=await r.json(); s=await withNextDraw(s); await loadMC(s); if(_me!==_LSEQ) return; DATA=build(s); drawTop(); drawLB(); drawLeader(); drawApp(); drawPanel(); drawTick(); popScan();}catch(e){}}
 function fit(){ // fill the width: scale by height, stretch the layout sideways (min 1600 design px wide)
   const st=document.getElementById("stage"); let k=innerHeight/1080, w=innerWidth/k, top=0;
   if(w<1600){k=innerWidth/1600; w=1600; top=(innerHeight-1080*k)/2;}
