@@ -302,6 +302,9 @@ function drawLB(){ // builds every page into one track; scroll() moves between t
   const items=[]; let drawn=false;
   L.forEach((x,i)=>{ if(cut&&!drawn&&i>0&&x.tot>cut.score&&L[i-1].tot<=cut.score){drawn=true; items.push(`<div class=cutln>${done?"Cut":"Projected cut"} ${fmt(cut.score)} <small>· leading ${CUT_N} professionals and ties (${cut.made} players)</small></div>`);}
     items.push(rowHTML(x,x.tot===best,done&&cut&&x.tot>cut.score)); /* fade only once the cut is confirmed */ });
+  { const inn=new Set(L.map(x=>x.id)), mc=MC.filter(x=>!inn.has(x.id)&&!isNaN(x.tot)).sort((a,b)=>a.tot-b.tot);
+    if(mc.length){ const cs=Math.max(...L.map(x=>x.tot)); if(!drawn) items.push(`<div class=cutln>Cut ${fmt(cs)} <small>· ${mc.length} players missed the cut</small></div>`);
+      mc.forEach(x=>items.push(`<div class="row bc"><span><b>MC</b></span><span>${esc(x.name)}<i>${esc(x.nat)}</i></span><span class="r ${cls(x.tot)}"><b>${fmt(x.tot)}</b></span><span class=r>${fmt(x.r2)}</span><span class=r>F</span></div>`)); } }
   const pages=[]; for(let k=0;k<items.length;k+=PAGE_SIZE) pages.push(items.slice(k,k+PAGE_SIZE));
   // balance: if the last page is short, share the last two pages' rows evenly
   if(pages.length>=2&&pages[pages.length-1].length<PAGE_SIZE){const a=pages.pop(), b=pages.pop(), all=b.concat(a), half=Math.ceil(all.length/2); pages.push(all.slice(0,half), all.slice(half));}
@@ -380,7 +383,13 @@ function drawTop(){ if(!DATA) return; const s=DATA.s;
   document.getElementById("title").textContent=s.full_name||"Victorian PGA Championship";
   document.getElementById("rd").textContent=`Round ${DATA.R}${DATA.done?" · Complete":" · Live"}`;}
 function clock(){document.getElementById("clk").textContent=new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Melbourne",hour:"numeric",minute:"2-digit"}).format(new Date());}
-async function load(){try{const r=await fetch(FEED,{cache:"no-store"}); if(!r.ok) throw 0; const s=await r.json(); DATA=build(s); drawTop(); drawLB(); drawLeader(); drawApp(); drawPanel(); drawTick();}catch(e){}}
+let MC=[], MC_T=0;
+async function loadMC(s){ const E=(s.scores&&s.scores.scores_entry)||[]; if(+(s.rounds_played||0)!==2||E.some(p=>p.match_R3)){MC=[];return;}   /* Round 2 evening only */
+  if(MC.length&&Date.now()-MC_T<60000) return; MC_T=Date.now(); const B=FEED.replace("scores-latest.json","");
+  try{ const [a,b]=await Promise.all([fetch(B+"scores-PG1SRC01.json",{cache:"no-store"}).then(r=>r.json()),fetch(B+"scores-PG2SRC02.json",{cache:"no-store"}).then(r=>r.json())]);
+    const A=new Map(((a.scores||{}).scores_entry||[]).map(p=>[p.member_no,p]));
+    MC=((b.scores||{}).scores_entry||[]).map(q=>{const r1=A.get(q.member_no)||{}; const v1=num(r1.vspar_R1), v2=num(q.vspar_R2); return {id:q.member_no,name:q.playing_name,nat:q.nationality||"",tot:(isNaN(v1)||isNaN(v2))?NaN:v1+v2,r1:v1,r2:v2};}); }catch(e){} }
+async function load(){try{const r=await fetch(FEED,{cache:"no-store"}); if(!r.ok) throw 0; const s=await r.json(); await loadMC(s); DATA=build(s); drawTop(); drawLB(); drawLeader(); drawApp(); drawPanel(); drawTick();}catch(e){}}
 function fit(){ // fill the width: scale by height, stretch the layout sideways (min 1600 design px wide)
   const st=document.getElementById("stage"); let k=innerHeight/1080, w=innerWidth/k, top=0;
   if(w<1600){k=innerWidth/1600; w=1600; top=(innerHeight-1080*k)/2;}
