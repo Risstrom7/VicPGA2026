@@ -121,6 +121,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#001E3C;font-family:"I
 .apb[data-n="6"],.apb[data-n="5"]{padding:8px 14px!important}
 
 .r3g{border-top:2px dashed #C62828;color:#C62828;font-size:13px;font-weight:800;padding:2px 4px 0;height:0;overflow:visible;line-height:1;text-align:right;margin-top:-1px}
+
+.r2n{color:#C62828;font-weight:800}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class=logo src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><div class="clk" id="clk"></div></div>
@@ -318,7 +320,8 @@ function panelHot(){const {P,R}=DATA; const hot=P.filter(x=>x.n>0&&!isNaN(x.rd)&
 function panelMarq(){const {P}=DATA; const mp=MARQUEE_PLAYERS.map(n=>P.find(x=>x.name===n)).filter(Boolean).sort((a,b)=>(isNaN(a.tot)?999:a.tot)-(isNaN(b.tot)?999:b.tot));
   return `<h3>Marquee players</h3><div class="prow hd" style="grid-template-columns:64px minmax(0,1fr) 80px 70px"><span>Pos</span><span>Player</span><span class=r>Total</span><span class=r>Thru</span></div>`+mp.map(x=>`<div class=prow style="grid-template-columns:64px minmax(0,1fr) 80px 70px"><span><b>${esc(x.pos||"–")}</b></span><span>${esc(x.name)}${CB(x)}</span><span class="r ${cls(x.tot)}"><b>${fmt(x.tot)}</b></span><span class=r>${esc(x.thru)}</span></div>`).join("");}
 function panelTeam(){const {teams}=DATA; const NT=fitRows(); const t8=teams.slice(0,NT);
-  return `<h3>Team leaderboard <small>Top ${t8.length}</small></h3><div class="prow hd" style="grid-template-columns:64px minmax(0,1fr) 80px"><span>Pos</span><span>Pro &amp; amateur</span><span class=r>Total</span></div>`+(t8.length?t8.map((t,ti)=>`${ti===8?`<div class=r3g>Top 8 · R3 cut</div>`:""}<div class=prow style="grid-template-columns:64px minmax(0,1fr) 80px"><span><b>${esc(t.pos)}</b></span><span>${esc(t.pro)}<i>${esc(t.am)}</i></span><span class="r ${cls(t.tot)}"><b>${fmt(t.tot)}</b></span></div>`).join(""):`<div class=empty>No team scores yet.</div>`);}
+const c2=(()=>{ if(DATA.R>2||teams.length<25) return ""; const s=DATA.s, done=+(s.rounds_played||0)>=2&&String(s.last_round_complete||"")==="Y"; return `${done?"R2 cut":"Projected R2 cut (top 25)"}: ${fmt(teams[24].tot)}`; })();
+  return `<h3>Team leaderboard <small>Top ${t8.length}${c2?` · <span class=r2n>${c2}</span>`:""}</small></h3><div class="prow hd" style="grid-template-columns:64px minmax(0,1fr) 80px"><span>Pos</span><span>Pro &amp; amateur</span><span class=r>Total</span></div>`+(t8.length?t8.map((t,ti)=>`${ti===8&&DATA.R>=3?`<div class=r3g>Top 8 · R3 cut</div>`:""}<div class=prow style="grid-template-columns:64px minmax(0,1fr) 80px"><span><b>${esc(t.pos)}</b></span><span>${esc(t.pro)}<i>${esc(t.am)}</i></span><span class="r ${cls(t.tot)}"><b>${fmt(t.tot)}</b></span></div>`).join(""):`<div class=empty>No team scores yet.</div>`);}
 function panel18(){const {P,R,twoC}=DATA;
   const course=twoC?"OPEN":null, seq=t=>t=="10"?[10,11,12,13,14,15,16,17,18,1,2,3,4,5,6,7,8,9]:[...Array(18)].map((_,i)=>i+1);
   const G={}; P.filter(x=>!course||x.cc===course).forEach(x=>(G[x.match]=G[x.match]||[]).push(x));
