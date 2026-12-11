@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#001E3C;font-family:"Inter","Segoe UI",-apple-system,Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;cursor:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#001E3C;font-family:"Inter","Segoe UI",-apple-system,Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#00305E;color:#fff;display:grid;grid-template-rows:96px 1fr 64px}
 /* top bar */
 .top{display:flex;align-items:center;gap:24px;padding:0 32px;border-bottom:6px solid #00BAEE}
@@ -123,6 +123,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#001E3C;font-family:"I
 .r3g{border-top:2px dashed #C62828;color:#C62828;font-size:13px;font-weight:800;padding:2px 4px 0;height:0;overflow:visible;line-height:1;text-align:right;margin-top:-1px}
 
 .r2n{color:#C62828;font-weight:800}
+
+/* tied leaders: smaller names; 3 tied wraps onto two lines */
+.lgrid .ln.tl2{font-size:26px!important;white-space:nowrap}
+.lgrid .ln.tl3{font-size:22px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15;word-break:normal;overflow-wrap:break-word}
+/* pointer shows while moving, hides after 3s still */
+html,body{cursor:default}
+body.idle,body.idle *{cursor:none!important}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class=logo src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><div class="clk" id="clk"></div></div>
@@ -318,7 +325,7 @@ function drawLeader(){
   if(ld.length===1){const x=ld[0];
     el.innerHTML=`<div class=lt>Leader</div><div class=lrow>${photo(x,160)}<div><div class=ln>${esc(x.name)}<i>${esc(x.nat)}</i>${CB(x)}</div><div class=ls>${fmt(x.tot)}</div><div class=lm>R${DATA.R} ${fmt(x.rd)} · ${x.thru==="F"?"Finished":isNaN(+x.thru)?"Tees off "+esc(x.thru):"Thru "+esc(x.thru)}</div>${by?`<span class=lead>Leads by ${by}</span>`:""}</div></div>`;
   } else if(ld.length<=3){
-    el.innerHTML=`<div class=lt>Tied for the lead · ${fmt(best)}</div><div class=lgrid style="grid-template-columns:repeat(${ld.length},minmax(0,1fr))">${ld.map(x=>`<div style="text-align:center"><div class=phc>${photo(x,ld.length===2?130:110)}</div><div class=ln style="font-size:22px;margin-top:8px">${esc(x.name)}</div><div class=lm style="margin-top:2px">${esc(x.nat)} · ${x.thru==="F"?"F":"Thru "+esc(x.thru)}</div></div>`).join("")}</div>`;
+    el.innerHTML=`<div class=lt>Tied for the lead · ${fmt(best)}</div><div class=lgrid style="grid-template-columns:repeat(${ld.length},minmax(0,1fr))">${ld.map(x=>`<div style="text-align:center"><div class=phc>${photo(x,ld.length===2?130:110)}</div><div class="ln tl${ld.length}" style="margin-top:8px">${esc(x.name)}</div><div class=lm style="margin-top:2px">${esc(x.nat)} · ${x.thru==="F"?"F":"Thru "+esc(x.thru)}</div></div>`).join("")}</div>`;
   } else {
     el.innerHTML=`<div class=lt>Leaders</div><div class=ls style="font-size:52px">${ld.length} tied on ${fmt(best)}</div><div class=lm style="font-size:20px;margin-top:10px;line-height:1.4">${ld.slice(0,6).map(x=>esc(x.name)).join(" · ")}${ld.length>6?` +${ld.length-6} more`:""}</div>`;
   }
@@ -368,7 +375,8 @@ function fit(){ // fill the width: scale by height, stretch the layout sideways 
   const st=document.getElementById("stage"); let k=innerHeight/1080, w=innerWidth/k, top=0;
   if(w<1600){k=innerWidth/1600; w=1600; top=(innerHeight-1080*k)/2;}
   st.style.width=w+"px"; st.style.transform=`scale(${k})`; st.style.left="0px"; st.style.top=top+"px";}
-addEventListener("resize",fit); fit(); clock(); load();
+addEventListener("resize",fit);
+let _idle=null; const _wake=()=>{document.body.classList.remove("idle"); clearTimeout(_idle); _idle=setTimeout(()=>document.body.classList.add("idle"),3000);}; addEventListener("mousemove",_wake); _wake(); fit(); clock(); load();
 setInterval(load,REFRESH_SEC*1000); setInterval(clock,10000);
 setInterval(nextPage,(PAGE_SEC+SCROLL_SEC)*1000);   // scroll 3s, then hold 15s
 setTimeout(rotate,VIEW_SEC[0]*1000);   // 18th holes 20s, Hot rounds 10s, Team top 8 10s
