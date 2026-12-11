@@ -236,7 +236,7 @@ function placeCourse(list,cpar){
     // constrain
     let k=tgt;
     if(prev&&k>prev.k&&k>n) k=Math.max(n,prev.k);
-    if(prev&&prev.real===n&&k>=prev.k&&k>n) k=Math.max(n,prev.k-1);   /* same batch as the group in front: one hole behind it */   // no overtaking; may share the hole with the group in front (up to its limit)                                   // stay behind the group in front
+    if(n>0&&prev&&prev.real===n&&k>=prev.k&&k>n) k=Math.max(n,prev.k-1);   /* same batch as the group in front: one hole behind it */   // no overtaking; may share the hole with the group in front (up to its limit)                                   // stay behind the group in front
     const ok=kk=>{if(kk===n) return true; const hn=sq[kk];
       if((occ[hn]||0)>=capOf(cpar[hn-1]||4,hn)) return false;                             // capacity
       const la=leftAt[hn]; if(la!=null&&now<la+GAP_SEC) return false;                  // rule C: 5-min gap after group ahead left
