@@ -250,7 +250,7 @@ function placeCourse(list,cpar){
     const n=realK(g), sq=seq(g[0].tee), o=out[m]={k:n,est:false,awaiting:false,real:n};
     const s0=lastScoreSec(g), walk=isWalking(g);
     const cap=Math.min(17,(Math.floor(n/SCORE_EVERY)+1)*SCORE_EVERY-1);
-    const mins=MINUTES[courseOf(g)]||MINUTES.OPEN, f=paceFactor(g);
+    const mins=MINUTES[courseOf(g)]||MINUTES.OPEN, f=1+(paceFactor(g)-1)*Math.min(1,n/18);   /* slow start counts less early in the round (same as ETA) */
     const need=i=>Math.max(mins[sq[i]-1]*60,Math.round(mins[sq[i]-1]*60*f));
     // target from elapsed time
     let tgt=n, t=s0;
