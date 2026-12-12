@@ -1012,7 +1012,7 @@ function nextPage(){ if(!DATA||POP_ON||T12_ON) return; const trk=document.getEle
   if(PAGE+1<PAGES_N){ PAGE++; trk.style.transition=`transform ${SCROLL_SEC}s ease-in-out`; trk.style.transform=`translateY(${-PAGE*PAGE_H}px)`; setTimeout(setMarker,SCROLL_SEC*1000); }
   else { // last page: fade back to the top
     vp.style.transition="opacity .6s"; vp.style.opacity="0";
-    setTimeout(()=>{PAGE=0; trk.style.transition="none"; trk.style.transform="translateY(0px)"; setMarker(); vp.style.opacity="1"; if(++T12_CYC>=2){ T12_CYC=0; t12Show(); } },650); }
+    setTimeout(()=>{PAGE=0; trk.style.transition="none"; trk.style.transform="translateY(0px)"; setMarker(); vp.style.opacity="1"; T12_DUE=true; },650); }
 }
 function photo(x,size){
   const fs=Math.round(size*0.36), src=PHOTOS_EMB[String(x.id)]||"";
@@ -1187,7 +1187,7 @@ async function loadPartners(R){ if(PARTN_R===R&&Date.now()-PARTN_T<120000) retur
     PARTN=P; PARTN_R=R; }catch(e){} }
 
 /* ===== Top 12 photo showcase: after every 2 full leaderboard cycles ===== */
-const T12_SEC=12; let T12_CYC=0, T12_ON=false;
+const T12_SEC=15; let T12_CYC=0, T12_ON=false, T12_DUE=false;
 function t12Card(x){ const src=PHOTOS_EMB[String(x.id)]||""; const a=parseInt(String(x.spos||"").replace("T",""),10), b=parseInt(String(x.pos||"").replace("T",""),10);
   const mv=(!x.n||!a||!b||a===b)?`<span class=nn>–</span>`:a>b?`<span class=up>▲${a-b}</span>`:`<span class=dn>▼${b-a}</span>`;
   const th=x.thru==="F"?"F":isNaN(+x.thru)?"Tees off "+esc(x.thru):"Thru "+esc(x.thru);
@@ -1198,7 +1198,7 @@ function t12Show(){ const el=document.getElementById("t12"); if(!el||!DATA||!DAT
   T12_ON=true; el.className="on"; let p=0;
   const draw=()=>{ el.innerHTML=`<h2>Top ${top.length}</h2><div class=g12>${pages[p].map(t12Card).join("")}</div>`; };
   const step=()=>{ if(POP_ON){ setTimeout(step,1000); return; }
-    if(p>=pages.length){ el.classList.remove("vis"); setTimeout(()=>{ el.className=""; el.innerHTML=""; T12_ON=false; },650); return; }
+    if(p>=pages.length){ el.classList.remove("vis"); setTimeout(()=>{ el.className=""; el.innerHTML=""; T12_ON=false; PAGE=0; const trk=document.getElementById("trk"); if(trk){ trk.style.transition="none"; trk.style.transform="translateY(0px)"; } },650); return; }
     draw(); requestAnimationFrame(()=>el.classList.add("vis")); p++; setTimeout(step,T12_SEC*1000); };
   step(); }
 let _LSEQ=0;
@@ -1210,6 +1210,10 @@ function fit(){ // fill the width: scale by height, stretch the layout sideways 
 addEventListener("resize",fit);
 let _idle=null; const _wake=()=>{document.body.classList.remove("idle"); clearTimeout(_idle); _idle=setTimeout(()=>document.body.classList.add("idle"),3000);}; addEventListener("mousemove",_wake); _wake(); fit(); clock(); load();
 setInterval(load,REFRESH_SEC*1000); setInterval(clock,10000);
+/* Top 12 showcase: every 3 minutes (waits for pop-ups); tv.html?top12 shows it straight away */
+let T12_NEXT=0;   /* showcase now follows every leaderboard run-through */
+setInterval(()=>{ if(T12_DUE&&!T12_ON&&!POP_ON&&DATA){ T12_DUE=false; t12Show(); } },500);
+if(/[?&]top12\b/.test(location.search)) { const _w=setInterval(()=>{ if(DATA){ clearInterval(_w); t12Show(); } },500); }
 (function cycle(){ const last=PAGE+1>=PAGES_N; setTimeout(()=>{ nextPage(); cycle(); },((last?PAGE_SEC/2:PAGE_SEC)+SCROLL_SEC)*1000); })();   /* 15s hold, last page 7.5s */
 setInterval(()=>{ if(DATA&&DATA.R>=3&&VIEW===0) drawApp(); },10000); setTimeout(rotate,VIEW_SEC[0]*1000);   // 18th holes 20s, Hot rounds 10s, Team top 8 10s
 </script></body></html>
