@@ -249,6 +249,25 @@ body.idle,body.idle *{cursor:none!important}
  <div class="tick"><span class="lab">Latest</span><div class="tw"><div class="tr" id="tick"></div></div></div>
 </div>
 <script>
+/* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
+(function(){ if(window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
+ const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
+ const nv=v=>{v=String(v??"").trim(); if(/^par$/i.test(v)||v==="E") return 0; const n=parseInt(v,10); return isNaN(n)?null:n;};
+ function fix0(s){ try{ const E=s&&s.scores&&s.scores.scores_entry; if(!Array.isArray(E)) return s; const base=String(s.course_par||"").split(",").slice(0,18).map(Number);
+  E.forEach(p=>{ let bad=false;
+   for(let r=1;r<=4;r++){ const k="hole_scores_R"+r; if(p[k]==null) continue; const a=String(p[k]).split(","); let ch=false;
+    const b=a.map(v=>{ if(String(v).trim()==="0"){ ch=true; return ""; } return v; });
+    if(ch){ bad=true; p[k]=b.join(","); const hv="hole_vspars_R"+r; if(p[hv]!=null){ const c=String(p[hv]).split(","); p[hv]=c.map((v,i)=>b[i]&&String(b[i]).trim()?v:"").join(","); }
+     const par=PARS[p["course_code_R"+r]]||base; let vs=0,n=0; b.slice(0,18).forEach((v,i)=>{ v=String(v).trim(); if(v){ vs+=(+v)-(par[i]||0); n++; } });
+     p["vspar_R"+r]=n?(vs===0?"Par":String(vs)):"Par"; if(!n) p["score_R"+r]=""; } }
+   const pv=nv(p.vspar);
+   if(bad||(pv!=null&&Math.abs(pv)>=50)){ let t=0,any=false; for(let r=1;r<=4;r++){ if(!String(p["hole_scores_R"+r]||"").replace(/[,\s]/g,"")) continue; const n=nv(p["vspar_R"+r]); if(n!=null&&Math.abs(n)<50){ t+=n; any=true; } }
+    if(any) p.vspar=t===0?"Par":String(t); }
+  }); }catch(e){} return s; }
+ window.__fix0=fix0;
+ window.fetch=async(u,o)=>{ const r=await F(u,o); if(!/scores/.test(String(u))) return r; try{ const j=r.json.bind(r); r.json=async()=>fix0(await j()); }catch(e){} return r; };
+})();
+
 // ===== settings =====
 const FEED="https://api.aus.ocs-software.com/pgaaus/cache/aus/2026/2026-1061-scores-latest.json";
 const REFRESH_SEC=20, PAGE_SEC=15, PANEL_SEC=12, ROUNDS=4, CUT_N=50; let PAGE_SIZE=10;
