@@ -213,6 +213,18 @@ body.idle,body.idle *{cursor:none!important}
 .pbx.eq .pcs{font-size:40px}
 .pcr{font-size:15px;font-weight:700;color:#00305E;margin-top:2px}
 .pc18{margin-top:4px;font-size:15px;font-weight:800;background:#00305E;color:#fff;border-radius:4px;padding:2px 8px}
+
+.pbx.lst .pbh{font-size:26px;margin-bottom:4px}
+.pbx.lst .pbh small{font-size:20px;color:#00305E}
+.lrs{flex:1;display:flex;flex-direction:column;min-height:0}
+.lr{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 76px 86px;gap:10px;align-items:center;border-top:1px solid #E0DED8;padding:0 6px;font-size:26px}
+.lr .ln2{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.lr .ln2 i{font-style:normal;color:#666;font-size:.65em;margin-left:8px}
+.lr .ln2 small{display:block;font-size:.62em;color:#777;font-weight:500}
+.lr .lp{text-align:right;font-weight:700;color:#00305E}
+.lr .lt2{text-align:right;font-weight:900;font-size:32px;color:#00305E}
+.lr .lt2.u{color:#C8102E}
+.t18{font-style:normal;font-size:.55em;font-weight:800;background:#00305E;color:#fff;border-radius:4px;padding:2px 7px;margin-left:10px;vertical-align:middle}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class=logo src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><div class="clk" id="clk"></div></div>
@@ -488,8 +500,12 @@ function drawR3(){ const el=document.getElementById("app"); const nt=nextTee();
   const reached=(DATA.P||[]).some(x=>x.n>=17)||H.length>0;   /* someone has reached the 18th this round */
   if(!reached&&nt&&nt.after){ const f=nt.after; el.innerHTML=tee+`<div class="pbx"><div class=pbh><span class=apn>1</span><b>Following group on the tee</b><small>Group ${esc(f.m)} · ${esc(f.time)}${f.mins>0?` · in ${f.mins} min`:" · now"}</small></div><div class=pcg style="grid-template-columns:repeat(${f.g.length},minmax(0,1fr))">${f.g.map(pcard).join("")}</div></div>`; el.dataset.r3="tee"; return; }
   const a=H[0];
-  const box=(num,title,bar,grp,g,s18)=>`<div class="pbx eq"><div class=pbh><span class=apn>${num}</span><b>${title}</b><small>${bar?(num===18?`Par ${C.par[17]} · ${C.len[17]}m`:""):grp}</small></div>${bar?`<div class=apt><span>${bar}</span><span>${grp}</span></div>`:""}${g&&g.length?`<div class=pcg style="grid-template-columns:repeat(${g.length},minmax(0,1fr))">${g.map(x=>pcard(x,s18)).join("")}</div>`:`<div class=apnone>No group here right now</div>`}</div>`;
-  const est=f=>f&&f.est?" · est.":"";
+  const nm18=d=>d<=-3?"Albatross":d===-2?"Eagle":d===-1?"Birdie":d===0?"Par":d===1?"Bogey":d===2?"Double":"+"+d;
+  const lrow=(x,s18)=>{const L=DATA.L.find(y=>y.id===x.id), pa=PARTN[x.id]; const sq=x.tee=="10"?[9,10,11,12,13,14,15,16,17,0,1,2,3,4,5,6,7,8]:[...Array(18).keys()], h=sq[17], v=x.hs[h];
+    const tag=s18&&v?`<em class=t18>${nm18(+v-(x.par[h]||0))} ${esc(v)}</em>`:"";
+    return `<div class=lr><span class=ln2>${esc(x.name)}<i>${esc(x.nat)}</i>${tag}${pa?`<small>${esc(String(pa).replace(/\s*\(a\)\s*$/i,""))} (a)</small>`:""}</span><span class=lp>${esc(L?L.pos:"")}</span><span class="lt2 ${cls(x.tot)}">${fmt(x.tot)}</span></div>`;};
+  const box=(num,title,bar,grp,g,s18)=>`<div class="pbx eq lst"><div class=pbh><span class=apn>${num}</span><b>${bar||title}</b><small>${grp}</small></div>${g&&g.length?`<div class=lrs>${g.map(x=>lrow(x,s18)).join("")}</div>`:`<div class=apnone>No group on the 18th right now</div>`}</div>`;
+  const est=f=>"";
   const app=box(18,"Approaching the 18th",a?"On the green":"",a?`Group ${esc(a.m)}${est(a.f)}`:`Par ${C.par[17]} · ${C.len[17]}m`,a?a.g:null,true);
   let sec="";
   if(nt){ sec=tee.replace('class="pbx"','class="pbx eq"'); }
@@ -590,8 +606,16 @@ function popNext(){ const el=document.getElementById("pop"); const e=POP_Q.shift
    <div class=stats><div><span>Round</span><b>${fmt(cur.rd)}</b></div><div><span>Total</span><b>${fmt(cur.tot)}</b></div><div><span>Position</span><b>${esc(cur.pos)}</b>${mv}</div></div></div></div>`;
   requestAnimationFrame(()=>el.classList.add("vis"));
   setTimeout(()=>{ el.classList.remove("vis"); setTimeout(popNext,550); },POP_SEC*1000); }
+
+/* amateur partners from the current round's draw */
+let PARTN={}, PARTN_R=0, PARTN_T=0;
+async function loadPartners(R){ if(PARTN_R===R&&Date.now()-PARTN_T<120000) return; PARTN_T=Date.now();
+  try{ const d=await fetch(`https://api.aus.ocs-software.com/pgaaus/cache/aus/2026/2026-1061-draw-r${R}-draw.json`,{cache:"no-store"}).then(r=>r.ok?r.json():null);
+    const rows=(d&&d.draw&&d.draw.draw_entry)||[]; if(!rows.length) return; const P={};
+    rows.forEach(e=>{const id=e.playerno||e.id; if(!id) return; const n=String(e.name||""); P[id]=n.includes("&")?((e.pair_2_name&&String(e.pair_2_name).trim())||n.split("&")[1].trim()):"";});
+    PARTN=P; PARTN_R=R; }catch(e){} }
 let _LSEQ=0;
-async function load(){const _me=++_LSEQ; try{const r=await fetch(FEED,{cache:"no-store"}); if(!r.ok) throw 0; let s=await r.json(); s=await withNextDraw(s); await loadMC(s); if(_me!==_LSEQ) return; DATA=build(s); drawTop(); drawLB(); drawLeader(); drawApp(); drawPanel(); drawTick(); popScan();}catch(e){}}
+async function load(){const _me=++_LSEQ; try{const r=await fetch(FEED,{cache:"no-store"}); if(!r.ok) throw 0; let s=await r.json(); s=await withNextDraw(s); await loadMC(s); if(_me!==_LSEQ) return; DATA=build(s); await loadPartners(DATA.R); if(_me!==_LSEQ) return; drawTop(); drawLB(); drawLeader(); drawApp(); drawPanel(); drawTick(); popScan();}catch(e){}}
 function fit(){ // fill the width: scale by height, stretch the layout sideways (min 1600 design px wide)
   const st=document.getElementById("stage"); let k=innerHeight/1080, w=innerWidth/k, top=0;
   if(w<1600){k=innerWidth/1600; w=1600; top=(innerHeight-1080*k)/2;}
