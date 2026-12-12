@@ -94,7 +94,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#001E3C;font-family:"I
 
 .vp{height:720px;overflow:hidden;position:relative}
 .trk{will-change:transform}
-.pgb{height:720px;overflow:hidden}
+.pgb{overflow:hidden}
 .pgb .cutln{height:72px;margin:0;box-sizing:border-box}
 .phc{display:flex;justify-content:center}
 .lgrid>div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
@@ -202,6 +202,17 @@ body.idle,body.idle *{cursor:none!important}
 #pop.lead{background:linear-gradient(135deg,#00BAEE,#00305E 70%);color:#fff}
 #pop.fire .stats div,#pop.lead .stats div{background:#fff;color:#00305E}
 #pop .shot.sm{font-size:88px}
+
+.pgb{height:auto}
+
+#stage .app.r3 .pbx.eq{flex:1 1 0!important;min-height:0}
+.pbx.eq .apt{border-radius:6px;margin-bottom:8px;font-size:18px!important;padding:6px 12px!important}
+.pbx.eq .pcg{align-content:center}
+.pbx.eq .pcp{width:110px;height:110px;font-size:34px}
+.pbx.eq .pcn{font-size:22px}
+.pbx.eq .pcs{font-size:40px}
+.pcr{font-size:15px;font-weight:700;color:#00305E;margin-top:2px}
+.pc18{margin-top:4px;font-size:15px;font-weight:800;background:#00305E;color:#fff;border-radius:4px;padding:2px 8px}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class=logo src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><div class="clk" id="clk"></div></div>
@@ -411,10 +422,10 @@ function drawLB(){ // builds every page into one track; scroll() moves between t
   let c=0; DATA.pgRange=pages.map(pg=>{const n=pg.filter(s=>s.startsWith("<div class=\"row")).length; const a=c+1; c+=n; return [a,c];});
   const el=document.getElementById("lbr");
   if(!el.dataset.built){el.dataset.built="1"; el.innerHTML=`<div class="row hd"><span>Pos</span><span>Player</span><span class=c>Move</span><span class=r>Total</span><span class=r>R${R}</span><span class=r>Thru</span></div><div class=vp id=vp><div class=trk id=trk></div></div>`;}
-  const hd=el.querySelector?el.querySelector(".row.hd"):null; if(hd) hd.children&&hd.children[3]&&(hd.children[3].textContent="R"+R);
+  const hd=el.querySelector?el.querySelector(".row.hd"):null; if(hd) hd.children&&hd.children[4]&&(hd.children[4].textContent="R"+R);
   { const vp=document.getElementById("vp"); let pin=document.getElementById("pin"); if(!pin&&vp&&vp.parentNode){ pin=document.createElement("div"); pin.id="pin"; vp.parentNode.insertBefore(pin,vp); }
     if(pin) pin.innerHTML=PIN.map(x=>rowHTML(x,true,false)).join(""); if(vp) vp.style.height=PAGE_H+"px"; }
-  const trk=document.getElementById("trk"); trk.innerHTML=pages.map(pg=>`<div class=pgb>${pg.join("")}</div>`).join("");
+  const trk=document.getElementById("trk"); trk.innerHTML=pages.map(pg=>`<div class=pgb style="height:${PAGE_H}px;overflow:hidden">${pg.join("")}</div>`).join("");
   trk.style.transition="none"; trk.style.transform=`translateY(${-PAGE*PAGE_H}px)`;   // score refresh: stay on the same page, no jump
   setMarker();
 }
@@ -460,8 +471,12 @@ function panel18(){const {P,R,twoC}=DATA;
 PANELS=[panelHot,panelTeam];
 
 // ===== Round 3+: photo cards — Next on the tee + Approaching the 18th (single course) =====
-function pcard(x){const src=PHOTOS_EMB[String(x.id)]||""; const L=DATA.L.find(y=>y.id===x.id);
-  return `<div class=pc><div class=pcp><span>${esc(String(x.name||"").split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())}</span>${src?`<img src="${src}" alt="">`:""}</div><div class=pcn>${esc(x.name)}</div><div class=pcm>${esc(x.nat)}${L&&L.pos?` · ${esc(L.pos)}`:""}</div><div class="pcs ${cls(x.tot)}">${fmt(x.tot)}</div></div>`;}
+function pcard(x,show18){const src=PHOTOS_EMB[String(x.id)]||""; const L=DATA.L.find(y=>y.id===x.id);
+  const nm=d=>d<=-3?"Albatross":d===-2?"Eagle":d===-1?"Birdie":d===0?"Par":d===1?"Bogey":d===2?"Double":"+"+d;
+  const sq=x.tee=="10"?[9,10,11,12,13,14,15,16,17,0,1,2,3,4,5,6,7,8]:[...Array(18).keys()], last=sq[17], v=x.hs[last];
+  const h18=show18&&v?`<div class=pc18>${nm(+v-(x.par[last]||0))} ${esc(v)}</div>`:"";
+  const thru=x.thru==="F"?"F":isNaN(+x.thru)?esc(x.thru):"Thru "+esc(x.thru);
+  return `<div class=pc><div class=pcp><span>${esc(String(x.name||"").split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())}</span>${src?`<img src="${src}" alt="">`:""}</div><div class=pcn>${esc(x.name)}</div><div class=pcm>${esc(x.nat)}${L&&L.pos?` · ${esc(L.pos)}`:""}</div><div class="pcs ${cls(x.tot)}">${fmt(x.tot)}</div><div class=pcr>R${DATA.R} ${fmt(x.rd)} · ${thru}</div>${h18}</div>`;}
 function nextTee(){ const nowM=(()=>{let hh=0,mm=0;new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Melbourne",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>{if(x.type==="hour")hh=+x.value%24;if(x.type==="minute")mm=+x.value;});return hh*60+mm;})();
   const tm=v=>{const m=String(v||"").match(/(\d{1,2}):(\d{2})/);return m?(+m[1])*60+(+m[2]):null;};
   const G=Object.entries(DATA.groups).filter(([m,g])=>g.every(x=>x.n===0)&&tm(g[0].time)!=null&&tm(g[0].time)>=nowM-1).sort((a,b)=>tm(a[1][0].time)-tm(b[1][0].time)||(+a[0])-(+b[0]));
@@ -473,12 +488,20 @@ function drawR3(){ const el=document.getElementById("app"); const nt=nextTee();
   const reached=(DATA.P||[]).some(x=>x.n>=17)||H.length>0;   /* someone has reached the 18th this round */
   if(!reached&&nt&&nt.after){ const f=nt.after; el.innerHTML=tee+`<div class="pbx"><div class=pbh><span class=apn>1</span><b>Following group on the tee</b><small>Group ${esc(f.m)} · ${esc(f.time)}${f.mins>0?` · in ${f.mins} min`:" · now"}</small></div><div class=pcg style="grid-template-columns:repeat(${f.g.length},minmax(0,1fr))">${f.g.map(pcard).join("")}</div></div>`; el.dataset.r3="tee"; return; }
   const a=H[0];
-  const rows=g=>g.map(x=>{const L=DATA.L.find(y=>y.id===x.id);return `<div class=apr><span>${esc(x.name)}<i>${esc(x.nat)}</i></span><span class="r ${cls(x.tot)}"><b>${fmt(x.tot)}</b></span><span class=r>${esc(L?L.pos:"")}</span></div>`;}).join("");
-  const app=`<div class="pbx cmp"><div class=pbh><span class=apn>18</span><b>Approaching the 18th</b><small>Par ${C.par[17]} · ${C.len[17]}m</small></div>`+(a?`<div class="apt" style="border-radius:6px"><span>On the green</span><span>Group ${esc(a.m)}${a.f.est?" <span class=tg>est.</span>":""}</span></div>${rows(a.g)}`:`<div class=apnone style="padding:10px 0">No group on the 18th right now</div>`)+`</div>`;
+  const box=(num,title,bar,grp,g,s18)=>`<div class="pbx eq"><div class=pbh><span class=apn>${num}</span><b>${title}</b><small>${bar?(num===18?`Par ${C.par[17]} · ${C.len[17]}m`:""):grp}</small></div>${bar?`<div class=apt><span>${bar}</span><span>${grp}</span></div>`:""}${g&&g.length?`<div class=pcg style="grid-template-columns:repeat(${g.length},minmax(0,1fr))">${g.map(x=>pcard(x,s18)).join("")}</div>`:`<div class=apnone>No group here right now</div>`}</div>`;
+  const est=f=>f&&f.est?" · est.":"";
+  const app=box(18,"Approaching the 18th",a?"On the green":"",a?`Group ${esc(a.m)}${est(a.f)}`:`Par ${C.par[17]} · ${C.len[17]}m`,a?a.g:null,true);
   let sec="";
-  if(nt){ sec=tee; }
-  else { const N=((PL.HC.OPEN||{})[17]||[]).map(([m,gr])=>({m,g:gr,f:PL.F[m]})).sort((p,q)=>(p.f.t-q.f.t))[0] || ((PL.HC.OPEN||{})[16]||[]).map(([m,gr])=>({m,g:gr,f:PL.F[m]}))[0];
-    if(N) sec=`<div class="pbx"><div class=pbh><span class=apn>17</span><b>Next to the 18th</b><small>Group ${esc(N.m)}${N.f&&N.f.est?" · est.":""}</small></div><div class=pcg style="grid-template-columns:repeat(${N.g.length},minmax(0,1fr))">${N.g.map(pcard).join("")}</div></div>`; }
+  if(nt){ sec=tee.replace('class="pbx"','class="pbx eq"'); }
+  else {
+    const holeOf=m=>{ for(const [hn,L] of Object.entries(PL.HC.OPEN||{})) if(L.some(([mm])=>String(mm)===String(m))) return +hn; return null; };
+    const n17=((PL.HC.OPEN||{})[17]||[]).map(([m,gr])=>({m,g:gr,f:PL.F[m]})).sort((p,q)=>p.f.t-q.f.t)[0];
+    const A=n17?box(17,"Next to the 18th","On the 17th",`Group ${esc(n17.m)}${est(n17.f)}`,n17.g,false):"";
+    const ld=(DATA.L||[])[0], lm=ld?String(ld.match):null, lg=lm?DATA.groups[lm]:null, lh=lm?holeOf(lm):null;
+    const B=(lg&&!(a&&String(a.m)===lm))?box(lh||"F","Leading group",lh?`On the ${ord(lh)}`:(ld.thru==="F"?"Finished":"On course"),`Group ${esc(lm)}${lh?est(PL.F[lm]):""}`,lg,false):"";
+    const alt=Math.floor(Date.now()/10000)%2;
+    sec=(A&&B)?(alt?B:A):(A||B);
+  }
   el.innerHTML=app+sec; el.dataset.r3=nt?"tee":"hot";
 }
 function drawApp(){ if(!DATA) return; if(DATA.R>=3){ drawR3(); return; }
@@ -577,5 +600,5 @@ addEventListener("resize",fit);
 let _idle=null; const _wake=()=>{document.body.classList.remove("idle"); clearTimeout(_idle); _idle=setTimeout(()=>document.body.classList.add("idle"),3000);}; addEventListener("mousemove",_wake); _wake(); fit(); clock(); load();
 setInterval(load,REFRESH_SEC*1000); setInterval(clock,10000);
 (function cycle(){ const last=PAGE+1>=PAGES_N; setTimeout(()=>{ nextPage(); cycle(); },((last?PAGE_SEC/2:PAGE_SEC)+SCROLL_SEC)*1000); })();   /* 15s hold, last page 7.5s */
-setTimeout(rotate,VIEW_SEC[0]*1000);   // 18th holes 20s, Hot rounds 10s, Team top 8 10s
+setInterval(()=>{ if(DATA&&DATA.R>=3&&VIEW===0) drawApp(); },10000); setTimeout(rotate,VIEW_SEC[0]*1000);   // 18th holes 20s, Hot rounds 10s, Team top 8 10s
 </script></body></html>
