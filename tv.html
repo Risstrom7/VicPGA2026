@@ -749,6 +749,8 @@ body.idle,body.idle *{cursor:none!important}
 
 #pop.heat{background:linear-gradient(135deg,#FFD27A,#FFA726 60%,#F57C00);color:#00305E}
 #pop.heat .stats div{background:#00305E;color:#fff}
+
+.lr .ln2 .pa2{color:#777;font-size:.75em;font-weight:500}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class="logo" src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><div class="clk" id="clk"></div></div>
@@ -1027,7 +1029,7 @@ function drawR3(){ const el=document.getElementById("app"); const nt=nextTee();
   const nm18=d=>d<=-3?"Albatross":d===-2?"Eagle":d===-1?"Birdie":d===0?"Par":d===1?"Bogey":d===2?"Double":"+"+d;
   const lrow=(x,s18)=>{const L=DATA.L.find(y=>y.id===x.id), pa=PARTN[x.id]; const sq=x.tee=="10"?[9,10,11,12,13,14,15,16,17,0,1,2,3,4,5,6,7,8]:[...Array(18).keys()], h=sq[17], v=x.hs[h];
     const tag=s18&&v?`<em class=t18>${nm18(+v-(x.par[h]||0))} ${esc(v)}</em>`:"";
-    return `<div class=lr><span class=ln2>${esc(x.name)}<i>${esc(x.nat)}</i>${tag}${pa?`<small>${esc(String(pa).replace(/\s*\(a\)\s*$/i,""))} (a)</small>`:""}</span><span class=lp>${esc(L?L.pos:"")}</span><span class="lt2 ${cls(x.tot)}">${fmt(x.tot)}</span></div>`;};
+    return `<div class=lr><span class=ln2>${esc(x.name)}<i>${esc(x.nat)}</i>${tag}${pa?`<span class=pa2> / ${esc(String(pa).replace(/\s*\(a\)\s*$/i,""))} (a)</span>`:""}</span><span class=lp>${esc(L?L.pos:"")}</span><span class="lt2 ${cls(x.tot)}">${fmt(x.tot)}</span></div>`;};
   const box=(num,title,bar,grp,g,s18)=>`<div class="pbx eq lst"><div class=pbh><span class=apn>${num}</span><b>${bar||title}</b><small>${grp}</small></div>${g&&g.length?`<div class=lrs>${g.map(x=>lrow(x,s18)).join("")}</div>`:`<div class=apnone>No group on the 18th right now</div>`}</div>`;
   const est=f=>"";
   const app=box(18,"Approaching the 18th",a?"On the green":"",a?`Group ${esc(a.m)}${est(a.f)}`:`Par ${C.par[17]} · ${C.len[17]}m`,a?a.g:null,true);
