@@ -767,6 +767,13 @@ body.idle,body.idle *{cursor:none!important}
 
 .pcpa{font-size:15px;color:#777;font-weight:600;margin-top:1px;line-height:1.15;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pctm{margin-top:4px;font-size:14px;font-weight:800;background:#00BAEE;color:#00305E;border-radius:4px;padding:2px 8px}
+
+.tick .lab{font-size:22px!important;letter-spacing:1.5px;min-width:250px;justify-content:center}
+.tick .tr{gap:72px!important;font-size:28px!important;font-weight:600}
+.tick .tr.static{animation:none!important;transform:none!important}
+.hli{display:inline-flex;align-items:center;gap:14px;white-space:nowrap;color:#fff}
+.hlb{font-style:normal;font-size:18px;font-weight:900;letter-spacing:1px;color:#00305E;border-radius:6px;padding:4px 10px;line-height:1}
+.hla{font-size:18px;font-weight:600;color:#9FB3C8}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class="logo" src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><div class="clk" id="clk"></div></div>
@@ -774,7 +781,7 @@ body.idle,body.idle *{cursor:none!important}
   <div class="lb"><div class="lbh"><h2>Leaderboard</h2></div><div id="lbr"></div><div id="t12"></div><div id="pop"></div></div>
   <div class="side"><div class="leader" id="leader"></div><div class="rot" id="rot"><div class="app" id="app"></div><div class="panel" id="panel"></div></div></div>
  </div>
- <div class="tick"><span class="lab">Latest</span><div class="tw"><div class="tr" id="tick"></div></div></div>
+ <div class="tick"><span class="lab" id="tklab">Live highlights</span><div class="tw"><div class="tr" id="tick"></div></div></div>
 </div>
 <script>
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
@@ -1111,8 +1118,7 @@ function drawPanel(){ if(!DATA) return; const app=document.getElementById("app")
   { const rot=document.getElementById("rot"), H=(rot&&rot.clientHeight)||560, n=VIEW===1?6:(DATA.R>=3?8.6:8); const rh=Math.max(46,Math.min(84,Math.floor((H-24-48-40)/n)));
     el.style.setProperty("--prh",rh+"px"); el.style.setProperty("--pfs",Math.min(30,Math.round(rh*0.42))+"px"); } el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
 function rotate(){ VIEW=(VIEW+1)%3; drawPanel(); setTimeout(rotate,VIEW_SEC[VIEW]*1000); }
-function drawTick(){ if(!DATA) return; const ev=DATA.ev; const one=ev.length?ev.map(e=>`<span class="tk-${e.c}">${e.txt}</span>`).join(""):`<span>No scores yet this round.</span>`;
-  const el=document.getElementById("tick"); const nh=one+one; if(el.dataset.k!==nh){el.dataset.k=nh; el.innerHTML=nh; el.style.setProperty("--dur",Math.max(45,ev.length*8)+"s");}}
+/* old ticker replaced by LIVE HIGHLIGHTS below */
 function drawTop(){ if(!DATA) return; const s=DATA.s;
   document.getElementById("title").textContent=s.full_name||"Victorian PGA Championship";
   document.getElementById("rd").textContent=`Round ${DATA.R}${DATA.done?" · Complete":" · Live"}`;}
@@ -1213,6 +1219,139 @@ function addTeamOnly(){ if(!DATA||!PDRAW||!PDRAW.length||PARTN_R!==DATA.R) retur
     const g=DATA.groups[e.match]=DATA.groups[e.match]||[]; if(g.some(y=>String(y.id)===id)) return; const mate=g[0];
     g.push({id,name:e.pair_1_name||String(e.name).split("&")[0].trim(),nat:e.nationality||"",tot:NaN,rd:NaN,n:0,thru:e.time||"–",tee:e.tee||"1",match:String(e.match),time:e.time,
       hs:Array(18).fill(""),times:Array(18).fill(""),cc:mate?mate.cc:"OPEN",par:mate?mate.par:COURSES["052"].par,cname:mate?mate.cname:"Open Course",am:false,team:true,twoC:false}); }); }
+
+/* ===================== LIVE HIGHLIGHTS ticker (13 Dec 2026) =====================
+   Detects events by comparing each new scoring state with the previous one; the first state
+   (page load / reconnect / new round) is a baseline only. Highlights expire by age (score time,
+   else detection time), are removed when they become misleading, ranked by priority then recency. */
+const HL_CFG={
+  max:10, pxPerSec:90, staleMin:12, defending:"Marc Leishman",
+  expiry:{ace:60,alb:60,eagle:20,lead:20,tied:20,streak3:20,round:20,clubhouse:20,team:20,winner:240,playoff:240,
+          hot:15,top5:15,b2b:10,sigbird:10,drop:10,bounce:5,birdie:5},
+  prio:{winner:1,playoff:1,ace:1,alb:1,eagle:1,lead:1,tied:1,streak3:1,
+        top5:2,b2b:2,sigbird:2,drop:2,hot:2,clubhouse:2,team:2,round:2, bounce:3,birdie:3},
+  label:{winner:"WINNER",playoff:"PLAYOFF",ace:"HOLE-IN-ONE",alb:"ALBATROSS",eagle:"EAGLE",lead:"NEW LEADER",tied:"TIED FOR LEAD",
+         streak3:"BIRDIE STREAK",top5:"INTO TOP 5",b2b:"BACK-TO-BACK",sigbird:"BIRDIE",drop:"DROPPED SHOT",hot:"HOT ROUND",
+         clubhouse:"CLUBHOUSE LEADER",team:"TEAM LEADER",round:"LOW ROUND",bounce:"BOUNCE BACK",birdie:"BIRDIE"},
+  colour:{1:"#FFC400",2:"#00BAEE",3:"#7FD8F5",drop:"#FF6B6B",lead:"#FFFFFF",tied:"#FFFFFF",winner:"#FFC400",bounce:"#3DDC84",top5:"#3DDC84"}
+};
+const HL={base:null, R:0, items:new Map(), seen:new Set(), sig:""};
+const _ss=k=>{ try{ return JSON.parse(sessionStorage.getItem(k)||"null"); }catch(e){ return null; } };
+const _sw=(k,v)=>{ try{ sessionStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+const hlNowSec=()=>melSec();
+const hmToSec=t=>{ const m=String(t||"").match(/(\d{1,2}):(\d{2})/); return m?(+m[1])*3600+(+m[2])*60:null; };
+const ordH=n=>ord(n);
+function hlSnap(D){ const S={R:D.R, P:{}, best:null, leaders:[], top5:new Set(), team:null, club:null, t:hlNowSec()};
+  (D.P||[]).forEach(x=>{ const sq=x.tee=="10"?[9,10,11,12,13,14,15,16,17,0,1,2,3,4,5,6,7,8]:[...Array(18).keys()];
+    S.P[x.id]={id:x.id,name:x.name,tot:x.tot,rd:x.rd,n:x.n,pos:x.pos,hs:x.hs.slice(),times:x.times.slice(),par:x.par,sq,thru:x.thru}; });
+  const L=(D.L||[]).filter(x=>!isNaN(x.tot)); if(L.length){ S.best=L[0].tot; S.leaders=L.filter(x=>x.tot===S.best).map(x=>x.id); L.filter(x=>parseInt(String(x.pos).replace("T",""),10)<=5).forEach(x=>S.top5.add(x.id)); }
+  const fin=L.filter(x=>x.n>=18); if(fin.length){ const b=Math.min(...fin.map(x=>x.tot)); S.club={tot:b,ids:fin.filter(x=>x.tot===b).map(x=>x.id)}; }
+  if(D.teams&&D.teams.length){ S.team={key:D.teams[0].pro+"|"+D.teams[0].am,tot:D.teams[0].tot}; }
+  return S; }
+function hlAdd(k,o){ if(HL.seen.has(k)&&!o.replace) return; HL.seen.add(k); const prev=HL.items.get(k); o.key=k; o.at=o.at||(prev&&prev.at)||hlNowSec(); o.det=prev?prev.det:hlNowSec(); HL.items.set(k,o); }
+function hlDropWhere(f){ [...HL.items.keys()].forEach(k=>{ if(f(HL.items.get(k))) HL.items.delete(k); }); }
+function hlDetect(D){
+  const S=hlSnap(D), s=D.s||{};
+  if(!HL.base||HL.R!==D.R){ /* baseline: new page load or new round - no events from history */
+    const keep=_ss("hl_"+TOURN_KEY()+"_"+D.R); HL.items=new Map(); HL.seen=new Set();
+    if(keep&&keep.R===D.R){ (keep.items||[]).forEach(o=>HL.items.set(o.key,o)); (keep.seen||[]).forEach(k=>HL.seen.add(k)); }
+    HL.base=S; HL.R=D.R; hlPrune(S,D); return; }
+  const B=HL.base, best=S.best;
+  Object.values(S.P).forEach(x=>{ const b=B.P[x.id]; if(!b) return;
+    const near=best!=null&&!isNaN(x.tot)&&(x.tot-best<=3||S.top5.has(x.id));
+    /* score corrections: a hole that changed value -> drop that hole's highlights, re-evaluate */
+    x.sq.forEach((i,k)=>{ const v=x.hs[i], o=b.hs[i]; if(o&&v!==o){ hlDropWhere(h=>h.pid===x.id&&h.hole===i); [...HL.seen].forEach(z=>{ if(z.startsWith(x.id+"|"+D.R+"|"+i+"|")) HL.seen.delete(z); }); } });
+    x.sq.forEach((i,k)=>{ const v=x.hs[i]; if(!v||b.hs[i]===v) return; /* new or corrected hole only */
+      const d=+v-(x.par[i]||0), at=hmToSec(x.times[i])||hlNowSec(), pk=x.id+"|"+D.R+"|"+i+"|", par=x.par[i];
+      if(+v===1) hlAdd(pk+"ace",{type:"ace",pid:x.id,hole:i,at,txt:`${esc(x.name)} aces the par-${par} ${ordH(i+1)}`});
+      else if(d<=-3) hlAdd(pk+"alb",{type:"alb",pid:x.id,hole:i,at,txt:`${esc(x.name)} makes albatross on the par-${par} ${ordH(i+1)}`});
+      else if(d===-2) hlAdd(pk+"eagle",{type:"eagle",pid:x.id,hole:i,at,txt:`${esc(x.name)} eagles the par-${par} ${ordH(i+1)}`});
+      /* streak run ending at this hole (respects 10th-tee starts) */
+      let run=0, holes=[]; for(let j=k;j>=0;j--){ const ii=x.sq[j], vv=x.hs[ii]; if(!vv||(+vv-(x.par[ii]||0))>=0) break; run++; holes.unshift(ii+1); }
+      const prevI=k>0?x.sq[k-1]:null, prevD=prevI!=null&&x.hs[prevI]?(+x.hs[prevI]-(x.par[prevI]||0)):0;
+      if(d<0&&run>=3){ hlDropWhere(h=>h.pid===x.id&&(h.type==="b2b"||h.type==="birdie"||h.type==="sigbird"||(h.type==="streak3"&&h.run<run)));
+        hlAdd(x.id+"|"+D.R+"|streak|"+holes[0],{type:"streak3",pid:x.id,hole:i,run,at,replace:true,txt:`${esc(x.name)} makes ${run} consecutive birdies (holes ${holes[0]}–${holes[holes.length-1]})`}); }
+      else if(d===-1&&run===2&&(near||MARQ_POP.includes(x.name))){ hlDropWhere(h=>h.pid===x.id&&(h.type==="birdie"||h.type==="sigbird")&&h.hole===x.sq[k-1]);
+        hlAdd(pk+"b2b",{type:"b2b",pid:x.id,hole:i,at,txt:`${esc(x.name)} birdies holes ${holes[0]} and ${holes[1]}`}); }
+      else if(d===-1&&prevD>=1) hlAdd(pk+"bounce",{type:"bounce",pid:x.id,hole:i,at,txt:`${esc(x.name)} birdies the ${ordH(i+1)} after a ${prevD===1?"bogey":prevD===2?"double bogey":"+"+prevD} on ${prevI+1}`});
+      else if(d===-1&&near) hlAdd(pk+"sigbird",{type:"sigbird",pid:x.id,hole:i,at,txt:`${esc(x.name)} birdies the ${ordH(i+1)}, moves to ${fmt(x.tot)}`});
+      else if(d===-1) hlAdd(pk+"birdie",{type:"birdie",pid:x.id,hole:i,at,txt:`${esc(x.name)} birdies the ${ordH(i+1)}`});
+      else if(d>=1&&near) hlAdd(pk+"drop",{type:"drop",pid:x.id,hole:i,at,txt:`${esc(x.name)} ${d===1?"bogeys":d===2?"double-bogeys":"makes +"+d+" on"} the ${ordH(i+1)}, ${x.tot===best?"stays on":"drops to"} ${fmt(x.tot)}`});
+    });
+    /* into the top five */
+    if(S.top5.has(x.id)&&!B.top5.has(x.id)&&x.n>b.n) hlAdd(x.id+"|"+D.R+"|top5|"+x.n,{type:"top5",pid:x.id,at:hmToSec(x.times[x.sq[Math.max(0,x.n-1)]])||hlNowSec(),txt:`${esc(x.name)} moves into the top five at ${fmt(x.tot)} (${esc(x.pos)})`});
+    /* completed round */
+    if(x.n>=18&&b.n<18&&!isNaN(x.rd)&&x.rd<=-4){ const sc=x.hs.slice(0,18).reduce((a,v)=>a+(+v||0),0);
+      hlAdd(x.id+"|"+D.R+"|round",{type:"round",pid:x.id,at:hmToSec(x.times[x.sq[17]])||hlNowSec(),txt:`${esc(x.name)} cards a ${D.R===4?"final-round ":"round-"+D.R+" "}${sc} (${fmt(x.rd)})`}); }
+    /* hot round: one live item per player, always current */
+    if(!isNaN(x.rd)&&x.rd<=-4&&x.n<18&&(x.rd<(isNaN(b.rd)?99:b.rd))) { hlDropWhere(h=>h.pid===x.id&&h.type==="hot"); hlAdd(x.id+"|"+D.R+"|hot|"+x.rd,{type:"hot",pid:x.id,at:hmToSec(x.times[x.sq[Math.max(0,x.n-1)]])||hlNowSec(),txt:`${esc(x.name)} ${fmt(x.rd)} today through ${x.n}`}); }
+  });
+  /* leadership */
+  if(best!=null&&B.best!=null){ const was=new Set(B.leaders), now=S.leaders, newIn=now.filter(id=>!was.has(id));
+    if(newIn.length||best!==B.best){ hlDropWhere(h=>h.type==="lead"||h.type==="tied");
+      if(now.length===1){ const L=(D.L||[]), nx=L.find(y=>y.tot>best), x=S.P[now[0]]; if(newIn.length||best<B.best) hlAdd(now[0]+"|"+D.R+"|lead|"+best,{type:"lead",pid:now[0],replace:true,txt:`${esc(x.name)} moves to ${fmt(best)}${nx?`, leads by ${nx.tot-best}`:""}`}); }
+      else if(newIn.length){ newIn.forEach(id=>{ const x=S.P[id]; hlAdd(id+"|"+D.R+"|tied|"+best,{type:"tied",pid:id,replace:true,txt:`${esc(x.name)} joins the lead at ${fmt(best)}`}); }); } } }
+  /* clubhouse leader */
+  if(S.club&&(!B.club||S.club.tot<B.club.tot||(S.club.ids.some(id=>!B.club.ids.includes(id))&&S.club.tot<=B.club.tot))){ const id=S.club.ids.find(z=>!B.club||!B.club.ids.includes(z))||S.club.ids[0], x=S.P[id];
+    hlDropWhere(h=>h.type==="clubhouse"); hlAdd(id+"|"+D.R+"|club|"+S.club.tot,{type:"clubhouse",pid:id,at:hmToSec(x.times[x.sq[17]])||hlNowSec(),replace:true,txt:`${esc(x.name)} finishes at ${fmt(S.club.tot)}`}); }
+  /* team leader */
+  if(S.team&&B.team&&S.team.key!==B.team.key){ const [p,a]=S.team.key.split("|"); hlDropWhere(h=>h.type==="team"); hlAdd("team|"+D.R+"|"+S.team.key,{type:"team",replace:true,txt:`${esc(p)} & ${esc(a)} lead the team event at ${fmt(S.team.tot)}`}); }
+  /* winner / playoff */
+  const done=D.R>=ROUNDS&&(String(s.last_round_complete||"")==="Y"||((D.L||[]).length&&(D.L||[]).every(x=>x.n>=18)));
+  if(done&&S.leaders.length===1&&!B.doneW){ const x=S.P[S.leaders[0]], L=D.L, nx=L.find(y=>y.tot>best); hlAdd("winner|"+x.id,{type:"winner",pid:x.id,replace:true,txt:`${esc(x.name)} wins at ${fmt(best)}${nx?` by ${nx.tot-best}`:""}`}); S.doneW=true; }
+  if(done&&S.leaders.length>1&&!s.playoff_winner) hlAdd("playoff|req|"+best,{type:"playoff",txt:`Playoff required: ${S.leaders.map(id=>esc(S.P[id].name)).join(", ")} tied at ${fmt(best)}`});
+  if(s.playoff_winner) hlAdd("playoff|win|"+s.playoff_winner,{type:"winner",replace:true,txt:`${esc(s.playoff_winner)} wins the playoff`});
+  S.doneW=S.doneW||B.doneW; HL.base=S; hlPrune(S,D); }
+function hlPrune(S,D){ const now=hlNowSec();
+  hlDropWhere(h=>{ const age=(now-(h.at||h.det)+86400)%86400; return age>(HL_CFG.expiry[h.type]||10)*60; });
+  /* misleading: hot round no longer hot, leader items that no longer hold */
+  hlDropWhere(h=>h.type==="hot"&&(!S.P[h.pid]||isNaN(S.P[h.pid].rd)||S.P[h.pid].rd>-4||S.P[h.pid].n>=18));
+  hlDropWhere(h=>(h.type==="lead"&&!(S.leaders.length===1&&S.leaders[0]===h.pid))||(h.type==="tied"&&!(S.leaders.length>1&&S.leaders.includes(h.pid))));
+  hlDropWhere(h=>h.type==="clubhouse"&&!(S.club&&S.club.ids.includes(h.pid)));
+  _sw("hl_"+TOURN_KEY()+"_"+D.R,{R:D.R,items:[...HL.items.values()],seen:[...HL.seen].slice(-800)}); }
+const TOURN_KEY=()=>"1061";
+function hlActive(){ const now=hlNowSec(); const A=[...HL.items.values()].map(h=>({...h,p:HL_CFG.prio[h.type]||3}));
+  A.sort((a,b)=>a.p-b.p||((b.at||b.det)-(a.at||a.det)));
+  const hi=A.filter(h=>h.p<3), lo=A.filter(h=>h.p===3); const out=hi.slice(0,HL_CFG.max); if(out.length<HL_CFG.max-2) out.push(...lo.slice(0,HL_CFG.max-out.length)); /* routine birdies only fill spare room */
+  return out.map(h=>{ const age=Math.max(0,Math.round(((now-(h.at||h.det))+86400)%86400/60)); return {...h,ago:age<1?"Just now":age+"m ago"}; }); }
+function hlFallback(D){ const L=(D.L||[]).filter(x=>!isNaN(x.tot)), P=D.P||[], out=[]; if(!L.length) return out; const best=L[0].tot, ld=L.filter(x=>x.tot===best), nx=L.find(x=>x.tot>best);
+  const started=P.some(x=>x.n>0), oc=P.filter(x=>x.n>0&&x.n<18).length, fin=P.filter(x=>x.n>=18).length, done=started&&oc===0&&fin===P.length;
+  const ldTxt=ld.length===1?`${esc(ld[0].name)} leads at ${fmt(best)}${nx?` by ${nx.tot-best}`:""}`:`${ld.map(x=>esc(x.name)).slice(0,3).join(", ")}${ld.length>3?` +${ld.length-3}`:""} share the lead at ${fmt(best)}`;
+  if(!started){ out.push({type:"lead",lbl:"OVERNIGHT",txt:ldTxt});
+    const nt=nextTee&&nextTee(); if(nt) out.push({type:"team",lbl:"NEXT ON THE TEE",txt:`Group ${esc(nt.m)} at ${esc(nt.time)}: ${nt.g.map(x=>esc(x.name)).join(", ")}`});
+    const lm=String(ld[0].match||""), lg=D.groups[lm]; if(lg) out.push({type:"team",lbl:"LEADING GROUP",txt:`Tees off ${esc(lg[0].time)}: ${lg.map(x=>esc(x.name)).join(", ")}`});
+    const mq=P.filter(x=>MARQ_POP.includes(x.name)).sort((a,b)=>(hmToSec(a.time)||0)-(hmToSec(b.time)||0)).slice(0,3); mq.forEach(x=>out.push({type:"team",lbl:"TEE TIME",txt:`${esc(x.name)} tees off ${esc(x.time)} (${fmt(x.tot)})`}));
+  } else if(done){ const fin4=D.R>=ROUNDS, wTxt=ld.length===1?`${esc(ld[0].name)} wins at ${fmt(best)}${nx?` by ${nx.tot-best}`:""}`:`${ld.map(x=>esc(x.name)).join(", ")} tied at ${fmt(best)}${(D.s&&D.s.playoff_winner)?` · ${esc(D.s.playoff_winner)} wins the playoff`:" · playoff required"}`;
+    out.push({type:"winner",lbl:fin4?"FINAL":"ROUND "+D.R+" COMPLETE",txt:fin4?wTxt:ldTxt});
+    const lr=P.filter(x=>x.n>=18&&!isNaN(x.rd)).sort((a,b)=>a.rd-b.rd)[0]; if(lr) out.push({type:"round",lbl:"LOW ROUND",txt:`${esc(lr.name)} ${fmt(lr.rd)} in round ${D.R}`});
+    if(D.teams&&D.teams[0]) out.push({type:"team",lbl:"TEAM EVENT",txt:`${esc(D.teams[0].pro)} & ${esc(D.teams[0].am)} ${D.R>=ROUNDS?"win":"lead"} at ${fmt(D.teams[0].tot)}`});
+  } else { out.push({type:"lead",lbl:"LEADER",txt:ldTxt});
+    const w3=L.filter(x=>x.tot-best<=3).length-ld.length; if(w3>0) out.push({type:"team",lbl:"IN CONTENTION",txt:`${w3} player${w3>1?"s":""} within three shots of the lead`});
+    const hr=P.filter(x=>x.n>0&&x.n<18&&!isNaN(x.rd)).sort((a,b)=>a.rd-b.rd)[0]; if(hr&&hr.rd<0) out.push({type:"hot",lbl:"BEST ROUND",txt:`${esc(hr.name)} ${fmt(hr.rd)} through ${hr.n}`});
+    const lr=P.filter(x=>x.n>=18&&!isNaN(x.rd)).sort((a,b)=>a.rd-b.rd)[0]; if(lr) out.push({type:"round",lbl:"LOW ROUND",txt:`${esc(lr.name)} ${fmt(lr.rd)} (completed)`});
+    const cl=L.filter(x=>x.n>=18)[0]; if(cl) out.push({type:"clubhouse",lbl:"CLUBHOUSE",txt:`${esc(cl.name)} leads the clubhouse at ${fmt(cl.tot)}`});
+    out.push({type:"team",lbl:"ON COURSE",txt:`${oc} on course · ${fin} finished`});
+    if(D.teams&&D.teams[0]) out.push({type:"team",lbl:"TEAM EVENT",txt:`${esc(D.teams[0].pro)} & ${esc(D.teams[0].am)} lead at ${fmt(D.teams[0].tot)}`}); }
+  const dc=L.find(x=>x.name===HL_CFG.defending); if(dc) out.push({type:"team",lbl:"DEFENDING CHAMPION",txt:`${esc(dc.name)} is ${esc(dc.pos)} at ${fmt(dc.tot)}`});
+  return out; }
+function hlStale(D){ const s=D.s||{}; const t=hmToSec(s.last_scores_update_time), live=(D.P||[]).some(x=>x.n>0&&x.n<18); if(t==null||!live) return false; const age=((hlNowSec()-t)+86400)%86400; return age>HL_CFG.staleMin*60&&age<12*3600; }
+let HL_SIG="";
+function drawTick(){ if(!DATA) return; hlDetect(DATA);
+  const lab=document.getElementById("tklab"), el=document.getElementById("tick"); let items=hlActive(), mode="hl";
+  if(!items.length){ items=hlFallback(DATA); mode="fb"; }
+  const stale=hlStale(DATA);
+  if(lab) lab.textContent=stale?"SCORING DELAYED":mode==="hl"?"LIVE HIGHLIGHTS":"TOURNAMENT UPDATE";
+  const col=h=>HL_CFG.colour[h.type]||HL_CFG.colour[HL_CFG.prio[h.type]||3];
+  const one=items.map(h=>`<span class=hli><em class=hlb style="background:${col(h)}">${esc(h.lbl||HL_CFG.label[h.type]||"")}</em>${h.txt}${h.ago&&mode==="hl"?`<small class=hla>${h.ago}</small>`:""}</span>`);
+  if(stale) one.unshift(`<span class=hli><em class=hlb style="background:#FF6B6B">DELAYED</em>Live scoring updates are delayed · last update ${esc(String(DATA.s.last_scores_update_time||"").slice(0,5))}</span>`);
+  const sig=mode+"|"+one.join("");
+  if(sig===HL_SIG) return; HL_SIG=sig;
+  el.classList.toggle("static",one.length<=1);
+  /* keep the scroll position: only swap content, don't restart the animation */
+  const html=one.length<=1?one.join(""):one.join("")+one.join(""); el.innerHTML=html;
+  requestAnimationFrame(()=>{ const w=el.scrollWidth/2||1000; el.style.setProperty("--dur",Math.max(20,w/HL_CFG.pxPerSec)+"s"); });
+}
+setInterval(()=>{ if(DATA) drawTick(); },30000);   /* expiry + "Xm ago" keep updating between feed refreshes */
 let _LSEQ=0;
 async function load(){const _me=++_LSEQ; try{const r=await fetch(FEED,{cache:"no-store"}); if(!r.ok) throw 0; let s=await r.json(); s=await withNextDraw(s); await loadMC(s); if(_me!==_LSEQ) return; DATA=build(s); await loadPartners(DATA.R); if(_me!==_LSEQ) return; addTeamOnly(); drawTop(); drawLB(); drawLeader(); drawApp(); drawPanel(); drawTick(); popScan();}catch(e){}}
 function fit(){ // fill the width: scale by height, stretch the layout sideways (min 1600 design px wide)
