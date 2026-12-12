@@ -1195,10 +1195,10 @@ function t12Card(x){ const src=PHOTOS_EMB[String(x.id)]||""; const a=parseInt(St
   const th=x.thru==="F"?"F":isNaN(+x.thru)?"Tees off "+esc(x.thru):"Thru "+esc(x.thru);
   return `<div class=c><div class=pos>${esc(x.pos)}</div><div class=ph>${esc(initials(x.name))}${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:""}</div><div class=nm>${esc(x.name)}<i>${esc(x.nat)}</i></div><div class="tt ${cls(x.tot)}">${fmt(x.tot)}</div><div class=sb>R${DATA.R} ${fmt(x.rd)} · ${th} · ${mv}</div></div>`; }
 function t12Show(){ const el=document.getElementById("t12"); if(!el||!DATA||!DATA.L||DATA.L.length<6){ T12_ON=false; return; }
-  const L=DATA.L; let n=12; if(L.length>12){ const cut=L[11].tot; let k=12; while(k<L.length&&L[k].tot===cut) k++; n=k<=15?k:12; }
+  const L=DATA.L; const n=12;   /* exactly 12: two pages of 6, ties at 12th cut off */
   const top=L.slice(0,Math.min(n,L.length)), pages=[]; for(let i=0;i<top.length;i+=6) pages.push(top.slice(i,i+6));
   T12_ON=true; el.className="on"; let p=0;
-  const draw=()=>{ el.innerHTML=`<h2>Top ${top.length}</h2><div class=g12>${pages[p].map(t12Card).join("")}</div>`; };
+  const draw=()=>{ el.innerHTML=`<h2>Top players</h2><div class=g12>${pages[p].map(t12Card).join("")}</div>`; };
   const step=()=>{ if(POP_ON){ setTimeout(step,1000); return; }
     if(p>=pages.length){ el.classList.remove("vis"); setTimeout(()=>{ el.className=""; el.innerHTML=""; T12_ON=false; PAGE=0; const trk=document.getElementById("trk"); if(trk){ trk.style.transition="none"; trk.style.transform="translateY(0px)"; } },650); return; }
     draw(); requestAnimationFrame(()=>el.classList.add("vis")); p++; setTimeout(step,T12_SEC*1000); };
