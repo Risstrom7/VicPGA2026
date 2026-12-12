@@ -746,6 +746,9 @@ body.idle,body.idle *{cursor:none!important}
 .sblk.one{padding:8px 16px!important;margin-left:8px!important}.sblk.one b{font-size:68px!important}
 .lr{grid-template-columns:minmax(0,1fr) 64px 76px!important;padding:6px 8px!important;align-items:center}
 .pbx.lst .pbh small{white-space:nowrap}
+
+#pop.heat{background:linear-gradient(135deg,#FFD27A,#FFA726 60%,#F57C00);color:#00305E}
+#pop.heat .stats div{background:#00305E;color:#fff}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class="logo" src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><div class="clk" id="clk"></div></div>
@@ -1096,7 +1099,7 @@ async function withNextDraw(s){ try{
 
 /* ===== eagle / albatross / hole-in-one pop-up (15 s each, one after another) ===== */
 const POP_SEC=15; let POP_SEEN=null, POP_Q=[], POP_ON=false;
-let POP_LEAD=undefined;
+let POP_LEAD=undefined, POP_TIED=undefined; const MARQ_POP=["David Micheluzzi","Ben Eccles","James Marchesani","Justin Warren","Marc Leishman","Anthony Quayle"];
 function popScan(){ if(!DATA||!DATA.P) return; const fresh=POP_SEEN===null; if(fresh) POP_SEEN=new Set();
   const hr=Math.floor(melSec()/3600), live=hr>=6&&hr<21&&DATA.P.some(x=>x.n>0&&x.n<18);   /* no pop-ups between rounds */
   const add=(key,e)=>{ if(POP_SEEN.has(key)) return; POP_SEEN.add(key); if(!fresh&&live) POP_Q.push(e); };
@@ -1105,7 +1108,8 @@ function popScan(){ if(!DATA||!DATA.P) return; const fresh=POP_SEEN===null; if(f
       if(+v===1) add(`${x.id}|${DATA.R}|${i}|ace`,{x,i,v:"1",kind:"hio",label:"Hole in one!"});
       else if(d<=-2) add(`${x.id}|${DATA.R}|${i}|eg`,{x,i,v:String(+v),kind:"eg",label:d<=-3?"Albatross!":"Eagle!"});
       else if(d===-1&&prevD>=2) add(`${x.id}|${DATA.R}|${i}|bb`,{x,i,v:"Birdie",sm:true,kind:"fire",label:"Bounce back!",hole:`Birdie on the ${ord(i+1)} after a ${prevD===2?"double bogey":prevD===3?"triple bogey":"+"+prevD} on the ${ord(sq[sq.indexOf(i)-1]+1)}`});
-      if(d<0){ run++; runH.push(i); if(run===3) add(`${x.id}|${DATA.R}|${runH[0]}|s3`,{x,i,v:"3 in a row",sm:true,kind:"fire",label:"On fire!",hole:`Birdies on the ${runH.map(h=>ord(h+1)).join(", ")}`});
+      if(d<0){ run++; runH.push(i); if(run===2){ const Lr=(DATA.L||[]).find(y=>y.id===x.id), pn=Lr?parseInt(String(Lr.pos).replace("T",""),10):999; if(pn<=10||MARQ_POP.includes(x.name)) add(`${x.id}|${DATA.R}|${runH[0]}|s2`,{x,i,v:"2 in a row",sm:true,kind:"heat",label:"Heating up!",hole:`Birdies on the ${ord(runH[0]+1)} and ${ord(runH[1]+1)}`}); }
+        if(run===3) add(`${x.id}|${DATA.R}|${runH[0]}|s3`,{x,i,v:"3 in a row",sm:true,kind:"fire",label:"On fire!",hole:`Birdies on the ${runH.map(h=>ord(h+1)).join(", ")}`});
         if(run===4) add(`${x.id}|${DATA.R}|${runH[0]}|s4`,{x,i,v:"4 in a row",sm:true,kind:"fire",label:"Red hot!",hole:`Birdies on the ${runH.map(h=>ord(h+1)).join(", ")}`}); }
       else { run=0; runH=[]; }
       prevD=d; });
@@ -1113,7 +1117,13 @@ function popScan(){ if(!DATA||!DATA.P) return; const fresh=POP_SEEN===null; if(f
   });
   { const L=DATA.L||[], sole=L.length>1&&L[0].tot<L[1].tot?L[0]:null, id=sole?sole.id:null;
     if(POP_LEAD!==undefined&&sole&&id!==POP_LEAD&&!fresh&&live) POP_Q.push({x:sole,i:null,v:fmt(sole.tot),sm:true,kind:"lead",label:"New leader!",hole:`Leads by ${L[1].tot-sole.tot} · thru ${sole.thru}`});
-    POP_LEAD=id; }
+    POP_LEAD=id;
+    const best=L.length?L[0].tot:null, tied=best==null?[]:L.filter(y=>y.tot===best), tset=new Set(tied.length>1?tied.map(y=>y.id+"|"+best):[]);
+    if(POP_TIED!==undefined&&!fresh&&live&&tied.length>1){ tied.forEach(y=>{ const k=y.id+"|"+best; if(!POP_TIED.has(k)&&!POP_SEEN.has("jl|"+DATA.R+"|"+k)){ POP_SEEN.add("jl|"+DATA.R+"|"+k);
+        const others=tied.filter(z=>z.id!==y.id); const w=others.length===1?`Tied with ${others[0].name} at ${fmt(best)}`:`Tied with ${others.length} others at ${fmt(best)}`;
+        POP_Q.push({x:y,i:null,v:fmt(best),sm:true,kind:"lead",label:"Joins the lead!",hole:`${w} · thru ${y.thru}`}); } }); }
+    if(POP_TIED&&tied.length>1) POP_TIED.forEach(k=>{ if(!tset.has(k)) POP_SEEN.delete("jl|"+DATA.R+"|"+k); });
+    POP_TIED=tset; }
   if(!POP_ON) popNext(); }
 function popNext(){ const el=document.getElementById("pop"); const e=POP_Q.shift();
   if(!e){ POP_ON=false; el.classList.remove("vis"); setTimeout(()=>{ if(!POP_ON) el.className=""; },500); return; }
