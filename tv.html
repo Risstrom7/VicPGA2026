@@ -250,7 +250,7 @@ body.idle,body.idle *{cursor:none!important}
 </div>
 <script>
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
-(function(){ if(window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
+(function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
  const nv=v=>{v=String(v??"").trim(); if(/^par$/i.test(v)||v==="E") return 0; const n=parseInt(v,10); return isNaN(n)?null:n;};
  function fix0(s){ try{ const E=s&&s.scores&&s.scores.scores_entry; if(!Array.isArray(E)) return s; const base=String(s.course_par||"").split(",").slice(0,18).map(Number);
