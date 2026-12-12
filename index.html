@@ -573,11 +573,11 @@ body{display:flex!important;flex-direction:column}
 .rf svg{width:22px!important;height:22px!important}
 .tabs{align-items:center!important;align-self:center}
 .tab{padding:8px 14px!important;line-height:1.2}
-@media (max-width:700px){ .rf{min-height:48px!important;height:48px!important;padding:0 12px!important} }
+@media (max-width:700px){ .rf{height:auto!important;min-height:48px!important;align-self:stretch!important;flex-direction:column!important;justify-content:center!important;gap:6px!important;padding:8px 14px!important} .rf svg{width:26px!important;height:26px!important} }   /* phones: Refresh fills the height of the wrapped tab rows */
 
 .st.warn{color:#FFC400!important;font-weight:700}.st.bad{color:#fff!important;background:#C62828;border-radius:4px;padding:2px 8px;font-weight:700}
 </style></head><body>
-<div class="bar" id="bar"><button class="rf" id="rf" type="button" aria-label="Refresh scores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"></path><path d="M20 4v5h-5"></path></svg>Refresh</button><div class="tabs" role="tablist" id="tabs"><span class="sp"></span><span class="st" id="ver" style="opacity:.75">Build 13 Dec 10:25</span><span class="st" id="st">Loading…</span></div></div>
+<div class="bar" id="bar"><button class="rf" id="rf" type="button" aria-label="Refresh scores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"></path><path d="M20 4v5h-5"></path></svg>Refresh</button><div class="tabs" role="tablist" id="tabs"><span class="sp"></span><span class="st" id="ver" style="opacity:.75">Build 13 Dec 10:30</span><span class="st" id="st">Loading…</span></div></div>
 <div class="frames" id="frames"></div>
 <script>
 // ===== CONFIG: change these for another round or event =====
