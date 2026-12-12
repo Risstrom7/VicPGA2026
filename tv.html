@@ -971,6 +971,8 @@ function build(s){
   { /* recent only: last 45 minutes of play (by score time), at most 12 items; fall back to the newest 6 if nothing recent */
     const nowM=Math.floor(melSec()/60), keepFrom=(nowM-45)*100; const rec=ev.filter(e=>e.at>=keepFrom);
     const use=rec.length?rec:ev.slice(0,6); ev.length=0; use.slice(0,12).forEach(e=>ev.push(e)); }
+  { /* always keep the current leader item (first in the ticker) */ if(L.length&&!ev.some(e=>e.c==="ld")){ const b=L[0].tot, ld=L.filter(y=>y.tot===b), nx=L.find(y=>y.tot>b);
+      ev.unshift({at:9e9,c:"ld",txt:ld.length===1?`<b>Leads</b> · ${esc(ld[0].name)} ${fmt(b)}${nx?` · by ${nx.tot-b}`:""}`:`<b>Tied for the lead</b> · ${ld.slice(0,3).map(y=>esc(y.name)).join(", ")}${ld.length>3?` +${ld.length-3}`:""} ${fmt(b)}`}); } }
   const groups={}; P.forEach(x=>{(groups[x.match]=groups[x.match]||[]).push(x);});
   return {s,R,P,L,cut,done,teams,ev:ev.slice(0,20),twoC,groups,cpar:(s.course_par||"").split(",").slice(0,18).map(Number)};
 }
