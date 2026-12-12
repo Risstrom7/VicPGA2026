@@ -943,7 +943,7 @@ function build(s){
       else if(d>=2) ev.push({at,c:"db",txt:`<b>${rk(d)}</b> · ${esc(x.name)} · ${ord(i+1)}`});
       if(d<0){ if(run===0) runStart=i+1; run++; if(run>=2){ for(let j=ev.length-1,c=0;j>=0&&c<run;j--){ if(ev[j].bird&&ev[j].bird.startsWith(x.id+"|")&&ev[j].c==="bi"){ ev[j].inStreak=true; c++; } } for(let j=ev.length-1;j>=0;j--){ if(ev[j].streak===x.id){ ev.splice(j,1); break; } } ev.push({at:at+1,c:"st",streak:x.id,txt:`<b>${run} birdies in a row</b> · ${esc(x.name)} · ${ord(runStart)}–${ord(i+1)}`}); } } else run=0;
       prevD=d; prevH=i+1;
-      if(rel<=-5&&rel<best){ best=rel; for(let j=ev.length-1;j>=0;j--){ if(ev[j].hot===x.id){ ev.splice(j,1); break; } } ev.push({at:at+2,c:"st",hot:x.id,txt:`<b>Hot round</b> · ${esc(x.name)} ${fmt(rel)} thru ${k+1}`}); }
+      if(rel<=-5&&rel<best){ best=rel; for(let j=ev.length-1;j>=0;j--){ if(ev[j].hot===x.id){ ev.splice(j,1); break; } } ev.push({at:at+2,c:"st",hot:x.id,txt:`<b>Hot round</b> · ${esc(x.name)} ${fmt(x.rd)} ${x.thru==="F"?"F":"thru "+esc(x.thru)}`}); }
     });
     // big mover: 10+ places since the start of the round
     if(x.n>0&&x.spos&&x.pos){ const a=parseInt(String(x.spos).replace("T",""),10), b=parseInt(String(x.pos).replace("T",""),10); if(a&&b&&a-b>=10){ const lt=Math.max(...x.times.map(hm).filter(v=>v!=null),0); ev.push({at:lt*100+60,c:"mv",txt:`<b>Up ${a-b} places</b> · ${esc(x.name)} now ${esc(x.pos)}`}); } }
@@ -959,12 +959,18 @@ function build(s){
       step.forEach(h=>{ st[h.x.id].tot+=h.d; });
       const nb=lead(), now=new Set(Object.keys(st).filter(k=>st[k].tot===nb)), movers=step.map(h=>h.x.id).filter((k,j,a)=>a.indexOf(k)===j&&now.has(k)&&!leaders.has(k));
       if(movers.length){ const names=movers.map(k=>esc(st[k].x.name));
-        if(now.size===movers.length&&movers.length===1) ev.push({at:at+90,c:"ld",txt:`<b>Takes the lead</b> · ${names[0]} ${fmt(nb)}`});
-        else ev.push({at:at+90,c:"ld",txt:`<b>Joins the lead</b> · ${names.join(", ")} ${fmt(nb)}`}); }
+        if(now.size===movers.length&&movers.length===1) ev.push({at:at+90,c:"ld",lead:movers,txt:`<b>Takes the lead</b> · ${names[0]} ${fmt(nb)}`});
+        else ev.push({at:at+90,c:"ld",lead:movers,txt:`<b>Joins the lead</b> · ${names.join(", ")} ${fmt(nb)}`}); }
       best=nb; leaders=now; } }
   // birdies that are part of a streak are dropped (the streak item covers them)
   { const keep=[]; ev.forEach(e=>{ if(e.c==="bi"&&e.inStreak) return; keep.push(e); }); ev.length=0; keep.forEach(e=>ev.push(e)); }
   ev.sort((a,b)=>b.at-a.at);
+  { /* only the latest lead change; drop older Joins/Takes the lead items */ let seenLead=false; for(let j=0;j<ev.length;j++){ if(ev[j].c==="ld"){ if(seenLead){ ev.splice(j,1); j--; } else seenLead=true; } } }
+  { /* keep the lead item current */ const li=ev.find(e=>e.c==="ld"); if(li&&L.length){ const b=L[0].tot, ld=L.filter(y=>y.tot===b), nx=L.find(y=>y.tot>b);
+      li.txt=ld.length===1?`<b>Leads</b> · ${esc(ld[0].name)} ${fmt(b)}${nx?` · by ${nx.tot-b}`:""}`:`<b>Tied for the lead</b> · ${ld.slice(0,3).map(y=>esc(y.name)).join(", ")}${ld.length>3?` +${ld.length-3}`:""} ${fmt(b)}`; } }
+  { /* recent only: last 45 minutes of play (by score time), at most 12 items; fall back to the newest 6 if nothing recent */
+    const nowM=Math.floor(melSec()/60), keepFrom=(nowM-45)*100; const rec=ev.filter(e=>e.at>=keepFrom);
+    const use=rec.length?rec:ev.slice(0,6); ev.length=0; use.slice(0,12).forEach(e=>ev.push(e)); }
   const groups={}; P.forEach(x=>{(groups[x.match]=groups[x.match]||[]).push(x);});
   return {s,R,P,L,cut,done,teams,ev:ev.slice(0,20),twoC,groups,cpar:(s.course_par||"").split(",").slice(0,18).map(Number)};
 }
