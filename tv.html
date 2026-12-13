@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta name="build" content="Build 13 Dec 13:30"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta name="build" content="Build 13 Dec 13:45"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Victorian PGA Championship – TV Leaderboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -452,7 +452,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 13 Dec 13:30";
+const TV_BUILD="Build 13 Dec 13:45";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -477,7 +477,7 @@ const FEED="https://api.aus.ocs-software.com/pgaaus/cache/aus/2026/2026-1061-sco
 const REFRESH_SEC=20, PAGE_SEC=15, PANEL_SEC=12, ROUNDS=4, CUT_N=50; let PAGE_SIZE=10;
 // Player photos: set to an address with {id} for the player number, e.g. "https://example.com/photos/{id}.jpg". Leave "" to show initials.
 // Player photos built into this page (player number -> image). Send new photos to have them added.
-const PHOTOS_EMB={"016973":"photos/016973.jpg","033848":"photos/033848.jpg","003628":"photos/003628.jpg","033755":"photos/033755.jpg","015476":"photos/015476.jpg","025233":"photos/025233.jpg","014718":"photos/014718.jpg","031894":"photos/031894.jpg","011157":"photos/011157.jpg","005571":"photos/005571.jpg","011383":"photos/011383.jpg","014976":"photos/014976.jpg","010441":"photos/010441.jpg","009748":"photos/009748.jpg","024185":"photos/024185.jpg","011352":"photos/011352.jpg","019670":"photos/019670.jpg","008725":"photos/008725.jpg","008533":"photos/008533.jpg","017217":"photos/017217.jpg","014432":"photos/014432.jpg","010317":"photos/010317.jpg","009822":"photos/009822.jpg","009990":"photos/009990.jpg","008722":"photos/008722.jpg","018625":"photos/018625.jpg","007705":"photos/007705.jpg","020376":"photos/020376.jpg","008515":"photos/008515.jpg","020753":"photos/020753.jpg","014638":"photos/014638.jpg"};
+const PHOTOS_EMB={"016973":"photos/016973.jpg","033848":"photos/033848.jpg","003628":"photos/003628.jpg","033755":"photos/033755.jpg","015476":"photos/015476.jpg","025233":"photos/025233.jpg","014718":"photos/014718.jpg","031894":"photos/031894.jpg","011157":"photos/011157.jpg","005571":"photos/005571.jpg","011383":"photos/011383.jpg","014976":"photos/014976.jpg","010441":"photos/010441.jpg","009748":"photos/009748.jpg","024185":"photos/024185.jpg","011352":"photos/011352.jpg","019670":"photos/019670.jpg","008725":"photos/008725.jpg","008533":"photos/008533.jpg","017217":"photos/017217.jpg","014432":"photos/014432.jpg","010317":"photos/010317.jpg","009822":"photos/009822.jpg","009990":"photos/009990.jpg","008722":"photos/008722.jpg","018625":"photos/018625.jpg","007705":"photos/007705.jpg","020376":"photos/020376.jpg","008515":"photos/008515.jpg","020753":"photos/020753.jpg","014638":"photos/014638.jpg","010367":"photos/010367.jpg","014456":"photos/014456.jpg","010493":"photos/010493.jpg"};
 const COURSES={"052":{"id":"OPEN","name":"Open Course","par":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"len":[339,517,378,557,164,403,167,428,403,385,202,374,491,355,424,386,185,582]},"064":{"id":"LEGENDS","name":"Legends Course","par":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4],"len":[482,304,162,340,154,443,382,414,495,177,272,491,420,413,353,185,380,405]}};
 const MARQUEE_PLAYERS=["David Micheluzzi","Ben Eccles","Adam Bland","James Marchesani","Justin Warren","Marc Leishman","Caleb Surratt","Anthony Quayle"];
 const toMin=t=>{const x=String(t||"").match(/(\d{1,2}):(\d{2})/);return x?(+x[1])*60+(+x[2]):null;};
