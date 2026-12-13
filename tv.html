@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="build" content="Build 13 Dec 17:25"><meta charset="utf-8"><style id="qw-theme">:root {
+<html lang="en"><head><meta name="build" content="Build 13 Dec 17:40"><meta charset="utf-8"><style id="qw-theme">:root {
   --contextual-navbar-foreground-color: #000000 !important;
   --connection-foreground-color: #FFFFFF !important;
   --automation-foreground-color: #FFFFFF !important;
@@ -1141,7 +1141,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 13 Dec 17:25";
+const TV_BUILD="Build 13 Dec 17:40";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -1436,10 +1436,10 @@ function oomBuild(s,pre){ const E=((s&&s.scores&&s.scores.scores_entry)||[]).fil
 let OOMD=null;
 async function oomRefresh(s){ try{ const pre=await oomLoadPre("2026"); OOMD=oomBuild(s,pre); }catch(e){} }
 function panelOOMTop(){ /* 13 Dec 17:15: projected top 4 of this event's players – pos | name | points */
-  const R=((OOMD&&OOMD.rows)||[]).filter(x=>x.inEv).sort((a,b)=>a.pos-b.pos).slice(0,4);
+  const R=((OOMD&&OOMD.rows)||[]).slice().sort((a,b)=>a.pos-b.pos).slice(0,4);   /* 13 Dec 17:40: true top 4 incl. players not in this event (greyed) */
   const g='grid-template-columns:80px minmax(0,1fr) 120px';
   return `<h3>Order of Merit <small>Projected top 4</small></h3><div class="prow hd" style="${g}"><span>Pos</span><span>Player</span><span class=r>Pts</span></div>`+
-    R.map(x=>`<div class=prow style="${g}"><span><b>${x.pos}</b></span><span>${esc(x.name)}<i>${esc(x.nat)}</i></span><span class=r><b>${Math.round(x.proj)}</b></span></div>`).join(""); }
+    R.map(x=>`<div class=prow style="${g}${x.inEv?"":";opacity:.55"}"><span><b>${x.pos}</b></span><span>${esc(x.name)}<i>${x.inEv?esc(x.nat):"Not playing"}</i></span><span class=r><b>${Math.round(x.proj)}</b></span></div>`).join(""); }
 function panelOOM(){ /* 13 Dec 17:10: movers only – top 5 moving up, name | was → now | ▲ places (same row size as Hot rounds) */
   const R=(OOMD&&OOMD.rows)||[]; const mv=R.filter(x=>x.inEv&&x.mv>0).sort((a,b)=>b.mv-a.mv||a.pos-b.pos).slice(0,5);
   const g='grid-template-columns:minmax(0,1fr) 190px 100px';
@@ -1489,9 +1489,9 @@ function drawR3(){ const el=document.getElementById("app"); const nt=nextTee();
   const est=f=>"";
   const app=box(18,"Approaching the 18th",a?"On the green":"",a?`Group ${esc(a.m)}${est(a.f)}`:`Par ${C.par[17]} · ${C.len[17]}m`,a?a.g:null,true);
   /* one box at a time: next group on the tee; once everyone has teed off, the group approaching the 18th */
-  el.innerHTML=nt?tee:app; el.dataset.r3=nt?"tee":"hot";
+  { const _h=nt?tee:app; if(el.dataset.sig!==_h){ el.innerHTML=_h; el.dataset.sig=_h; } } el.dataset.r3=nt?"tee":"hot";   /* 13 Dec 17:35: no rebuild (photo flash) when nothing changed */
 }
-function drawApp(){ if(!DATA) return; { const pb=playoffBox(DATA); if(pb){ const el=document.getElementById("app"); el.classList.add("r3"); el.innerHTML=pb; return; } } if(DATA.R>=3){ drawR3(); return; }
+function drawApp(){ if(!DATA) return; { const pb=playoffBox(DATA); if(pb){ const el=document.getElementById("app"); el.classList.add("r3"); if(el.dataset.sig!==pb){ el.innerHTML=pb; el.dataset.sig=pb; } return; } } if(DATA.R>=3){ drawR3(); return; }
   const PL=ocPlaceAll(DATA), ids=DATA.twoC?["OPEN","LEGENDS"]:["OPEN"];
   document.getElementById("app").innerHTML=ids.map(cid=>{
     const C=Object.values(COURSES).find(c=>c.id===cid), H=(PL.HC[cid]||{})[18]||[];
@@ -1511,7 +1511,7 @@ function drawPanel(){ if(!DATA) return; const app=document.getElementById("app")
   if(VIEW===0){ app.style.display=""; el.style.display="none"; el.dataset.view=""; return; }
   app.style.display="none"; el.style.display=""; const _h=(VIEW===1?panelHot:VIEW===3?panelOOM:VIEW===4?panelOOMTop:panelTeam)();   /* 13 Dec 17:25: only touch the box when the content or panel changed; fade only on a panel switch */
   const _sw=el.dataset.view!==String(VIEW); if(!_sw&&el.dataset.sig===_h) return; el.innerHTML=_h; el.dataset.sig=_h; el.dataset.view=String(VIEW);
-  { const rot=document.getElementById("rot"), H=(rot&&rot.clientHeight)||560, n=VIEW===1?6:(teamFinal()?Math.max(6,(DATA.teams||[]).filter(x=>teamFinal().has(String(x.id))).length):(DATA.R>=3?8.6:8)); const rh=Math.max(46,Math.min(84,Math.floor((H-24-48-40)/n)));
+  { const rot=document.getElementById("rot"), H=(rot&&rot.clientHeight)||560, n=(VIEW===1||VIEW===3||VIEW===4)?6:(teamFinal()?Math.max(6,(DATA.teams||[]).filter(x=>teamFinal().has(String(x.id))).length):(DATA.R>=3?8.6:8)); const rh=Math.max(46,Math.min(84,Math.floor((H-24-48-40)/n)));
     el.style.setProperty("--prh",rh+"px"); el.style.setProperty("--pfs",Math.min(30,Math.round(rh*0.42))+"px"); } if(_sw){ el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); } }
 /* ===== side panel rotation (13 Dec 11:35) =====
    0 = tee / 18th box, 1 = Hot rounds, 2 = Team. Order follows the stage of the day; empty panels are skipped;
