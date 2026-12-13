@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="build" content="Build 13 Dec 13:55"><meta charset="utf-8"><style id="qw-theme">:root {
+<html lang="en"><head><meta name="build" content="Build 13 Dec 14:00"><meta charset="utf-8"><style id="qw-theme">:root {
   --contextual-navbar-foreground-color: #000000 !important;
   --connection-foreground-color: #FFFFFF !important;
   --automation-foreground-color: #FFFFFF !important;
@@ -950,6 +950,17 @@ body.idle,body.idle *{cursor:none!important}
 .pbx.lst .lr2 .pa3{display:block;font-size:.6em;color:#00305E;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pbx.lst .lr2 .lp{text-align:right;font-variant-numeric:tabular-nums}
 .pbx.lst .lr2 .lt2{text-align:right;font-variant-numeric:tabular-nums}
+
+/* co-leaders: bigger, less text (13 Dec 14:00) */
+.lp-tot.sm{padding:4px 16px}.lp-tot.sm b{font-size:52px}.lp-tot.sm small{font-size:13px}
+#leader .lp-tg{flex:1;min-height:0;align-items:center}
+#leader .lp-tg .lp-ph{margin:0 auto}
+#leader .lp-tg b{font-size:34px;font-weight:800;line-height:1.08;margin-top:10px;max-width:100%;overflow-wrap:break-word}
+#leader .lp-tg span:not(.lp-ph){font-size:20px}
+#leader .lp-rs{display:flex;align-items:baseline;justify-content:center;gap:12px;margin-top:6px;font-size:34px;font-weight:800}
+#leader .lp-rs span{font-size:inherit!important}
+#leader .lp-rs .u{color:#C8102E}#leader .lp-rs .h{color:#00305E;opacity:.75;font-weight:700}
+#leader .lp-tg.c3 b{font-size:28px}#leader .lp-tg.c3 span:not(.lp-ph){font-size:18px}#leader .lp-tg.c3 .lp-rs{font-size:30px}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class="logo" src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><span class="fwarn" id="fwarn" style="display:none"></span><div class="clk" id="clk"></div></div>
@@ -965,7 +976,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 13 Dec 13:55";
+const TV_BUILD="Build 13 Dec 14:00";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -1229,9 +1240,10 @@ function drawLeader(){
     el.innerHTML=`<div class=lp-top><span class=lp-lt>LEADER</span>${by?`<span class=lp-by>Leads by ${by}</span>`:""}</div>
       <div class=lp-mid>${pic(x,176)}<div class=lp-who><b>${esc(x.name)}</b><span>${esc(x.nat)}</span></div>${tot(x.tot)}</div>
       <div class=lp-st>${stats(x)}</div>`;
-  } else if(ld.length<=3){ const s=ld.length===2?130:104;
-    el.innerHTML=`<div class=lp-top><span class=lp-lt>CO-LEADERS</span><span class="lp-by tie">Tied for lead</span></div>
-      <div class=lp-mid><div class=lp-tg style="grid-template-columns:repeat(${ld.length},minmax(0,1fr))">${ld.map(x=>`<div class=lp-tc>${pic(x,s)}<b class=t${ld.length}>${esc(x.name)}</b><span>${esc(x.nat)}</span><em>${mini(x)}</em></div>`).join("")}</div>${tot(best)}</div>`;
+  } else if(ld.length<=3){ const n=ld.length, s=n===2?170:140;
+    const rs=x=>!started(x)?`<span class=h>${ap(x.thru)}</span>`:`<span class="${rc(x.rd)}">${fmt(x.rd)}</span><span class=h>${x.thru==="F"||x.n>=18?"F":esc(x.thru)}</span>`;
+    el.innerHTML=`<div class=lp-top><span class=lp-lt>CO-LEADERS</span>${tot(best).replace("lp-tot","lp-tot sm")}</div>
+      <div class="lp-tg c${n}" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${ld.map(x=>`<div class=lp-tc>${pic(x,s)}<b>${esc(x.name)}</b><span>${esc(x.nat)}</span><div class=lp-rs>${rs(x)}</div></div>`).join("")}</div>`;
   } else {
     el.innerHTML=`<div class=lp-top><span class=lp-lt>CO-LEADERS</span><span class="lp-by tie">${ld.length} tied</span></div>
       <div class=lp-mid><div class=lp-many>${ld.slice(0,6).map(x=>esc(x.name)).join(" · ")}${ld.length>6?` +${ld.length-6} more`:""}</div>${tot(best)}</div>`;
