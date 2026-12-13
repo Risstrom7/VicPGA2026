@@ -516,7 +516,7 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#001E3C;font-family:"Inter","Segoe UI",-apple-system,Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;}
-#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#00305E;color:#fff;display:grid;grid-template-rows:96px 1fr 64px}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#00305E;color:#fff;display:grid;grid-template-rows:96px 1fr 90px}
 /* top bar */
 .top{display:flex;align-items:center;gap:24px;padding:0 32px;border-bottom:6px solid #00BAEE}
 .top h1{margin:0;font-size:38px;font-weight:800;letter-spacing:-.3px}
@@ -787,6 +787,42 @@ body.idle,body.idle *{cursor:none!important}
 #champ .chs span{display:block;font-size:16px;font-weight:800;letter-spacing:1.5px;color:#00BAEE;text-transform:uppercase}#champ .chs b{font-size:46px;font-weight:900}
 #champ .chteam{margin-top:22px;font-size:26px;opacity:.95}
 .fwarn{background:#C62828;color:#fff;font-weight:800;font-size:18px;border-radius:6px;padding:4px 12px;margin-right:18px}
+
+/* ===== 13 Dec 11:20 — distance-reading layout ===== */
+#stage .side{grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;gap:16px}
+.leader{background:#EAF8FE!important;color:#00305E;border:4px solid #00BAEE;padding:16px 22px!important;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.lhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.leader .lt{font-size:44px!important;font-weight:900;letter-spacing:2px;opacity:1!important;margin:0!important;color:#00305E;line-height:1}
+.leader .sblk.one{margin:0!important;padding:6px 18px!important}.leader .sblk.one b{font-size:72px!important}.leader .sblk small{font-size:15px}
+.leader .lrow{flex:1;min-height:0;display:flex;align-items:center;gap:20px}
+.leader .ph{border:6px solid #00BAEE}
+.linfo{min-width:0;flex:1}
+.leader .ln{font-size:40px!important;font-weight:900;line-height:1.05;color:#00305E;overflow-wrap:normal}
+.lnat{font-size:24px;font-weight:700;color:#4A6580;margin-top:4px}
+.leader .lead{font-size:26px;padding:6px 14px;margin-top:12px}
+.leader .lm{font-size:28px!important;font-weight:800;margin-top:12px;color:#00305E}
+.leader .lgrid{flex:1;align-items:center}
+.leader .lgrid .ln.tl2{font-size:30px!important;margin-top:8px}.leader .lgrid .ln.tl3{font-size:24px!important;margin-top:6px}
+.leader .lgrid .lm{font-size:22px!important;margin-top:4px}
+#stage .rot{min-height:0}
+.panel h3{font-size:34px!important;margin-bottom:8px!important}.panel h3 small{font-size:20px!important}
+.panel .prow.hd{height:40px!important;font-size:20px!important}
+.panel .prow{height:62px!important;font-size:31px!important;grid-template-columns:minmax(0,1fr) 110px 90px}
+.panel .prow i{font-size:.6em}.panel .pill{font-size:1em;min-width:80px}
+#stage .app.r3 .pbx.one{flex:1 1 0!important}
+.pbx.one .pbh{font-size:30px}.pbx.one .pbh small{font-size:22px;color:#00305E}
+.pbx.one .pcp{width:120px;height:120px;font-size:38px}.pbx.one .pcn{font-size:24px}.pbx.one .pcs{font-size:44px}.pbx.one .pcm,.pbx.one .pcr{font-size:18px}
+.pbx.lst .lr{font-size:32px}.pbx.lst .lr .lt2{font-size:38px}
+.tick{align-items:flex-start!important}
+.tick .lab{height:100%;align-items:flex-start!important;padding-top:20px!important;font-size:26px!important}
+.tick .tr{align-items:flex-start!important;padding-top:20px;font-size:34px!important;font-weight:700!important}
+.hlb{font-size:22px!important;padding:5px 12px!important}.hla{font-size:22px!important}
+#t12 h2{font-size:40px!important}
+#t12 .g12{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important;gap:24px}
+#t12 .ph{width:300px!important;height:300px!important;font-size:96px!important;border-width:9px!important}
+#t12 .pos{font-size:44px!important;padding:4px 16px!important}
+#t12 .nm{font-size:44px!important;margin-top:16px}#t12 .nm i{font-size:24px!important}
+#t12 .tt{font-size:96px!important}#t12 .sb{font-size:28px!important}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class="logo" src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><span class="fwarn" id="fwarn" style="display:none"></span><div class="clk" id="clk"></div></div>
@@ -1046,15 +1082,16 @@ function drawLeader(){
   if(!DATA) return; const {L}=DATA, el=document.getElementById("leader");
   if(!L.length){el.innerHTML=`<div class=lt>Leader</div><div class=lm>Waiting for scores</div>`;return;}
   const best=L[0].tot, ld=L.filter(x=>x.tot===best), next=L.find(x=>x.tot>best), by=next?next.tot-best:null;
+  const stl=x=>x.thru==="F"?`R${DATA.R} ${fmt(x.rd)} · Finished`:isNaN(+x.thru)?"Tees off "+esc(x.thru):`R${DATA.R} ${fmt(x.rd)} · Thru ${esc(x.thru)}`;
   if(ld.length===1){const x=ld[0];
-    el.innerHTML=`<div class=lt>Leader</div><div class=lrow>${photo(x,170)}<div style="flex:1;min-width:0"><div class=ln>${esc(x.name)}<i>${esc(x.nat)}</i>${CB(x)}</div><div class=lm>R${DATA.R} ${fmt(x.rd)} · ${x.thru==="F"?"Finished":isNaN(+x.thru)?"Tees off "+esc(x.thru):"Thru "+esc(x.thru)}</div>${by?`<span class=lead>Leads by ${by}</span>`:""}</div><div class="sblk one"><small>TOTAL</small><b>${fmt(x.tot)}</b></div></div>`;
+    el.innerHTML=`<div class=lhd><div class=lt>Leader</div><div class="sblk one"><small>TOTAL</small><b>${fmt(x.tot)}</b></div></div><div class=lrow>${photo(x,230)}<div class=linfo><div class=ln>${esc(x.name)}</div><div class=lnat>${esc(x.nat)}</div>${by?`<span class=lead>Leads by ${by}</span>`:""}<div class=lm>${stl(x)}</div></div></div>`;
   } else if(ld.length<=3){
-    el.innerHTML=`<div class=lt>Tied for the lead · ${fmt(best)}</div><div class=lgrid style="grid-template-columns:repeat(${ld.length},minmax(0,1fr))">${ld.map(x=>`<div style="text-align:center"><div class=phc>${photo(x,ld.length===2?170:140)}</div><div class="ln tl${ld.length}" style="margin-top:8px">${esc(x.name)}</div><div class=lm style="margin-top:2px">${esc(x.nat)} · ${x.thru==="F"?"F":isNaN(+x.thru)?"Tees off "+esc(x.thru):"Thru "+esc(x.thru)}</div><div class="sblk t${ld.length}"><small>TOTAL</small><b>${fmt(x.tot)}</b></div></div>`).join("")}</div>`;
+    el.innerHTML=`<div class=lhd><div class=lt>Tied for the lead</div><div class="sblk one"><small>TOTAL</small><b>${fmt(best)}</b></div></div><div class=lgrid style="grid-template-columns:repeat(${ld.length},minmax(0,1fr))">${ld.map(x=>`<div><div class=phc>${photo(x,ld.length===2?190:150)}</div><div class="ln tl${ld.length}">${esc(x.name)}</div><div class=lm>${stl(x)}</div></div>`).join("")}</div>`;
   } else {
     el.innerHTML=`<div class=lt>Leaders</div><div class=ls style="font-size:52px">${ld.length} tied on ${fmt(best)}</div><div class=lm style="font-size:20px;margin-top:10px;line-height:1.4">${ld.slice(0,6).map(x=>esc(x.name)).join(" · ")}${ld.length>6?` +${ld.length-6} more`:""}</div>`;
   }
 }
-function fitRows(){ return VIEW===1?6:8; }   /* TV: Hot rounds 6, Team top 8 (bigger rows) */
+function fitRows(){ return 5; }   /* TV: Hot rounds 5, Team 5 (big rows for distance reading) */   /* TV: Hot rounds 6, Team top 8 (bigger rows) */
 function panelHot(){const {P,R}=DATA; const hot=P.filter(x=>x.n>0&&!isNaN(x.rd)&&x.rd<0).sort((a,b)=>a.rd-b.rd||b.n-a.n).slice(0,fitRows());
   return `<h3>Hot rounds <small>Round ${R}</small></h3><div class="prow hd"><span>Player</span><span class=r>R${R}</span><span class=r>Thru</span></div>`+(hot.length?hot.map(x=>`<div class=prow><span>${esc(x.name)}<i>${esc(x.nat)}</i>${CB(x)}</span><span class=r><span class="pill ${cls(x.rd)}">${fmt(x.rd)}</span></span><span class=r>${esc(x.thru)}</span></div>`).join(""):`<div class=empty>No one under par for the round yet.</div>`);}
 function panelMarq(){const {P}=DATA; const mp=MARQUEE_PLAYERS.map(n=>P.find(x=>x.name===n)).filter(Boolean).sort((a,b)=>(isNaN(a.tot)?999:a.tot)-(isNaN(b.tot)?999:b.tot));
@@ -1066,8 +1103,8 @@ function teamFinal(){ if(!DATA||DATA.R<TEAM_FINAL_R) return null; if(PARTN_R!==D
 function panelTeam(){const {teams}=DATA; const fin=teamFinal();
   if(fin){ const L=teams.filter(t=>fin.has(String(t.id))); const best=L.length?L[0].tot:NaN;
     let i=0; L.forEach((t,k)=>{ if(k===0||t.tot!==L[k-1].tot) i=k+1; t._p=(L.filter(y=>y.tot===t.tot).length>1?"T":"")+i; });
-    return `<h3>Team leaderboard <small>Final ${L.length} teams</small></h3><div class="prow hd" style="grid-template-columns:64px minmax(0,1fr) 80px"><span>Pos</span><span>Pro &amp; amateur</span><span class=r>Total</span></div>`+
-      (L.length?L.map(t=>`<div class=prow style="grid-template-columns:64px minmax(0,1fr) 80px"><span><b>${esc(t._p)}</b></span><span>${esc(t.pro)}<i>${esc(t.am)}</i></span><span class="r ${cls(t.tot)}"><b>${fmt(t.tot)}</b></span></div>`).join(""):`<div class=empty>No team scores yet.</div>`); }
+    return `<h3>Team leaderboard <small>Final ${L.length} · top 5</small></h3><div class="prow hd" style="grid-template-columns:64px minmax(0,1fr) 80px"><span>Pos</span><span>Pro &amp; amateur</span><span class=r>Total</span></div>`+
+      (L.length?L.slice(0,5).map(t=>`<div class=prow style="grid-template-columns:64px minmax(0,1fr) 80px"><span><b>${esc(t._p)}</b></span><span>${esc(t.pro)}<i>${esc(t.am)}</i></span><span class="r ${cls(t.tot)}"><b>${fmt(t.tot)}</b></span></div>`).join(""):`<div class=empty>No team scores yet.</div>`); }
   const NT=fitRows(); const t8=teams.slice(0,NT);
 const c2=(()=>{ if(DATA.R>2||teams.length<25) return ""; const s=DATA.s, done=(+(s.rounds_played||0)>=2&&String(s.last_round_complete||"")==="Y")||_teamsDone(s,2); return `${done?"Cut":"Proj. cut"} ${fmt(teams[24].tot)}`; })();
   return `<h3>Team leaderboard <small>${c2?`<span class=r2n>${c2}</span>`:`Top ${t8.length}`}</small></h3><div class="prow hd" style="grid-template-columns:64px minmax(0,1fr) 80px"><span>Pos</span><span>Pro &amp; amateur</span><span class=r>Total</span></div>`+(t8.length?t8.map((t,ti)=>`<div class=prow style="grid-template-columns:64px minmax(0,1fr) 80px"><span><b>${esc(t.pos)}</b></span><span>${esc(t.pro)}<i>${esc(t.am)}</i></span><span class="r ${cls(t.tot)}"><b>${fmt(t.tot)}</b></span></div>`).join("")+(DATA.R>=3&&t8.length>=8?`<div class=r3g>Top 8 · R3 cut ${fmt(t8[7].tot)}</div>`:""):`<div class=empty>No team scores yet.</div>`);}
@@ -1095,7 +1132,6 @@ function drawR3(){ const el=document.getElementById("app"); const nt=nextTee();
   const C=COURSES["052"];
   const tee=nt?`<div class="pbx"><div class=pbh><span class=apn>1</span><b>Next on the tee</b><small>Group ${esc(nt.m)} · ${esc(nt.time)}${nt.mins>0?` · in ${nt.mins} min`:" · now"}</small></div><div class=pcg style="grid-template-columns:repeat(${nt.g.length},minmax(0,1fr))">${nt.g.map(pcard).join("")}</div></div>`:"";
   const reached=(DATA.P||[]).some(x=>x.n>=17)||H.length>0;   /* someone has reached the 18th this round */
-  if(!reached&&nt&&nt.after){ const f=nt.after; el.innerHTML=tee+`<div class="pbx"><div class=pbh><span class=apn>1</span><b>Following group on the tee</b><small>Group ${esc(f.m)} · ${esc(f.time)}${f.mins>0?` · in ${f.mins} min`:" · now"}</small></div><div class=pcg style="grid-template-columns:repeat(${f.g.length},minmax(0,1fr))">${f.g.map(pcard).join("")}</div></div>`; el.dataset.r3="tee"; return; }
   const a=H[0];
   const nm18=d=>d<=-3?"Albatross":d===-2?"Eagle":d===-1?"Birdie":d===0?"Par":d===1?"Bogey":d===2?"Double":"+"+d;
   const lrow=(x,s18)=>{const L=DATA.L.find(y=>y.id===x.id), pa=PARTN[x.id]; const sq=x.tee=="10"?[9,10,11,12,13,14,15,16,17,0,1,2,3,4,5,6,7,8]:[...Array(18).keys()], h=sq[17], v=x.hs[h];
@@ -1104,18 +1140,8 @@ function drawR3(){ const el=document.getElementById("app"); const nt=nextTee();
   const box=(num,title,bar,grp,g,s18)=>`<div class="pbx eq lst"><div class=pbh><span class=apn>${num}</span><b>${bar||title}</b><small>${grp}</small></div>${g&&g.length?`<div class=lrs>${g.map(x=>lrow(x,s18)).join("")}</div>`:`<div class=apnone>No group on the 18th right now</div>`}</div>`;
   const est=f=>"";
   const app=box(18,"Approaching the 18th",a?"On the green":"",a?`Group ${esc(a.m)}${est(a.f)}`:`Par ${C.par[17]} · ${C.len[17]}m`,a?a.g:null,true);
-  let sec="";
-  if(nt){ sec=tee.replace('class="pbx"','class="pbx eq"'); }
-  else {
-    const holeOf=m=>{ for(const [hn,L] of Object.entries(PL.HC.OPEN||{})) if(L.some(([mm])=>String(mm)===String(m))) return +hn; return null; };
-    const n17=((PL.HC.OPEN||{})[17]||[]).map(([m,gr])=>({m,g:gr,f:PL.F[m]})).sort((p,q)=>p.f.t-q.f.t)[0];
-    const A=n17?box(17,"Next to the 18th","On the 17th",`Group ${esc(n17.m)}${est(n17.f)}`,n17.g,false):"";
-    const ld=(DATA.L||[])[0], lm=ld?String(ld.match):null, lg=lm?DATA.groups[lm]:null, lh=lm?holeOf(lm):null;
-    const B=(lg&&!(a&&String(a.m)===lm))?box(lh||"F","Leading group",lh?`On the ${ord(lh)}`:(ld.thru==="F"?"Finished":"On course"),`Group ${esc(lm)}${lh?est(PL.F[lm]):""}`,lg,false):"";
-    const alt=Math.floor(Date.now()/10000)%2;
-    sec=(A&&B)?(alt?B:A):(A||B);
-  }
-  el.innerHTML=app+sec; el.dataset.r3=nt?"tee":"hot";
+  /* one box at a time: next group on the tee; once everyone has teed off, the group approaching the 18th */
+  el.innerHTML=nt?tee.replace('class="pbx"','class="pbx eq one"'):app; el.dataset.r3=nt?"tee":"hot";
 }
 function drawApp(){ if(!DATA) return; { const pb=playoffBox(DATA); if(pb){ const el=document.getElementById("app"); el.classList.add("r3"); el.innerHTML=pb; return; } } if(DATA.R>=3){ drawR3(); return; }
   const PL=ocPlaceAll(DATA), ids=DATA.twoC?["OPEN","LEGENDS"]:["OPEN"];
@@ -1224,9 +1250,9 @@ function t12Card(x){ const src=PHOTOS_EMB[String(x.id)]||""; const a=parseInt(St
   const mv=(!x.n||!a||!b||a===b)?`<span class=nn>–</span>`:a>b?`<span class=up>▲${a-b}</span>`:`<span class=dn>▼${b-a}</span>`;
   const th=x.thru==="F"?"F":isNaN(+x.thru)?"Tees off "+esc(x.thru):"Thru "+esc(x.thru);
   return `<div class=c><div class=pos>${esc(x.pos)}</div><div class=ph>${esc(initials(x.name))}${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:""}</div><div class=nm>${esc(x.name)}<i>${esc(x.nat)}</i></div><div class="tt ${cls(x.tot)}">${fmt(x.tot)}</div><div class=sb>R${DATA.R} ${fmt(x.rd)} · ${th} · ${mv}</div></div>`; }
-function t12Show(){ const el=document.getElementById("t12"); if(!el||!DATA||!DATA.L||DATA.L.length<6){ T12_ON=false; return; }
-  const L=DATA.L; const n=12;   /* exactly 12: two pages of 6, ties at 12th cut off */
-  const top=L.slice(0,Math.min(n,L.length)), pages=[]; for(let i=0;i<top.length;i+=6) pages.push(top.slice(i,i+6));
+function t12Show(){ const el=document.getElementById("t12"); if(!el||!DATA||!DATA.L||DATA.L.length<3){ T12_ON=false; return; }
+  const L=DATA.L; const n=9;   /* exactly 12: two pages of 6, ties at 12th cut off */
+  const top=L.slice(0,Math.min(n,L.length)), pages=[]; for(let i=0;i<top.length;i+=3) pages.push(top.slice(i,i+3));
   T12_ON=true; el.className="on"; let p=0;
   const draw=()=>{ el.innerHTML=`<h2>Top players</h2><div class=g12>${pages[p].map(t12Card).join("")}</div>`; };
   const step=()=>{ if(POP_ON){ setTimeout(step,1000); return; }
