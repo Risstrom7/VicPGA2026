@@ -884,6 +884,11 @@ body.idle,body.idle *{cursor:none!important}
 #panel{display:flex!important;flex-direction:column;overflow:hidden}
 #panel h3,#panel .prow.hd,#panel .r3g,#panel .cutln{flex:0 0 auto}
 #panel .prow:not(.hd){flex:1 1 0;height:auto!important;min-height:0;max-height:72px}
+
+/* Move column next to Pos (13 Dec 12:30) */
+#stage .row{grid-template-columns:130px 90px minmax(0,1fr) 130px 120px 120px!important}
+.row .mvc{text-align:left;font-size:30px}
+.row .mvc .mvu,.row .mvc .mvd{font-size:1em}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class="logo" src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><span class="fwarn" id="fwarn" style="display:none"></span><div class="clk" id="clk"></div></div>
@@ -894,7 +899,7 @@ body.idle,body.idle *{cursor:none!important}
  <div class="tick"><span class="lab" id="tklab">Live highlights</span><div class="tw"><div class="tr" id="tick"></div></div></div>
 </div>
 <script>
-const TV_BUILD="Build 13 Dec 12:05";
+const TV_BUILD="Build 13 Dec 12:30";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -1098,9 +1103,9 @@ function build(s){
   return {s,R,P,L,cut,done,teams,ev:ev.slice(0,20),twoC,groups,cpar:(s.course_par||"").split(",").slice(0,18).map(Number)};
 }
 // ===== render =====
-function mvTV(x){ if(!x.n||!x.spos||!x.pos) return `<span class=mvn>–</span>`; const a=parseInt(String(x.spos).replace("T",""),10), b=parseInt(String(x.pos).replace("T",""),10); if(!a||!b||a===b) return `<span class=mvn>–</span>`; return a>b?`<span class=mvu>▲${a-b}</span>`:`<span class=mvd>▼${b-a}</span>`; }
+function mvTV(x){ if(!x.n||!x.spos||!x.pos) return ""; const a=parseInt(String(x.spos).replace("T",""),10), b=parseInt(String(x.pos).replace("T",""),10); if(!a||!b||a===b) return ""; return a>b?`<span class=mvu>▲${a-b}</span>`:`<span class=mvd>▼${b-a}</span>`; }
 function rowHTML(x,lead,below){
-  return `<div class="row${lead?" ld":""}${below?" bc":""}"><span><b>${esc(x.pos)}</b></span><span>${esc(x.name)}<i>${esc(x.nat)}</i>${CB(x)}</span><span class=c>${mvTV(x)}</span><span class="r ${cls(x.tot)}"><b>${fmt(x.tot)}</b></span><span class="r ${cls(x.rd)}">${fmt(x.rd)}</span><span class=r>${esc(x.thru)}</span></div>`;}
+  return `<div class="row${lead?" ld":""}${below?" bc":""}"><span><b>${esc(x.pos)}</b></span><span class=mvc>${mvTV(x)}</span><span>${esc(x.name)}<i>${esc(x.nat)}</i>${CB(x)}</span><span class="r ${cls(x.tot)}"><b>${fmt(x.tot)}</b></span><span class="r ${cls(x.rd)}">${x.n?fmt(x.rd):""}</span><span class=r>${esc(x.thru)}</span></div>`;}
 let PAGES_N=1;
 function drawLB(){ // builds every page into one track; scroll() moves between them
   if(!DATA) return; const {L,cut,done,R}=DATA, best=L.length?L[0].tot:NaN;
@@ -1120,7 +1125,7 @@ function drawLB(){ // builds every page into one track; scroll() moves between t
   // first/last player number shown on each page (for the marker)
   let c=0; DATA.pgRange=pages.map(pg=>{const n=pg.filter(s=>s.startsWith("<div class=\"row")).length; const a=c+1; c+=n; return [a,c];});
   const el=document.getElementById("lbr");
-  if(!el.dataset.built){el.dataset.built="1"; el.innerHTML=`<div class="row hd"><span>Pos</span><span>Player</span><span class=c>Move</span><span class=r>Total</span><span class=r>R${R}</span><span class=r>Thru</span></div><div class=vp id=vp><div class=trk id=trk></div></div>`;}
+  if(!el.dataset.built){el.dataset.built="1"; el.innerHTML=`<div class="row hd"><span>Pos</span><span></span><span>Player</span><span class=r>Total</span><span class=r>R${R}</span><span class=r>Thru</span></div><div class=vp id=vp><div class=trk id=trk></div></div>`;}
   const hd=el.querySelector?el.querySelector(".row.hd"):null; if(hd) hd.children&&hd.children[4]&&(hd.children[4].textContent="R"+R);
   { const vp=document.getElementById("vp"); let pin=document.getElementById("pin"); if(!pin&&vp&&vp.parentNode){ pin=document.createElement("div"); pin.id="pin"; vp.parentNode.insertBefore(pin,vp); }
     if(pin) pin.innerHTML=PIN.map(x=>rowHTML(x,true,false)).join(""); if(vp) vp.style.height=PAGE_H+"px"; }
