@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="build" content="Build 13 Dec 17:15"><meta charset="utf-8"><style id="qw-theme">:root {
+<html lang="en"><head><meta name="build" content="Build 13 Dec 17:20"><meta charset="utf-8"><style id="qw-theme">:root {
   --contextual-navbar-foreground-color: #000000 !important;
   --connection-foreground-color: #FFFFFF !important;
   --automation-foreground-color: #FFFFFF !important;
@@ -1141,7 +1141,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 13 Dec 17:15";
+const TV_BUILD="Build 13 Dec 17:20";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -1529,7 +1529,7 @@ function rotHas(v,st){ if(!DATA) return false; const P=DATA.P||[];
 function on18(){ try{ if(!DATA||DATA.R<3) return false; const PL=ocPlaceAll(DATA); return (((PL.HC.OPEN||{})[18])||[]).length>0; }catch(e){ return false; } }
 function rotate(){ if(!DATA){ setTimeout(rotate,1000); return; }
   if(POP_ON||T12_ON){ setTimeout(rotate,1000); return; }
-  const st=rotStage(); const seq=st==="pre"?[0,2,3,4]:st==="done"?[1,2,3,4]:[0,1,0,2,0,3,4];   /* 3 = OoM movers, 4 = OoM projected top 4 (13 Dec 17:15) */   /* 3 = Order of Merit (13 Dec 16:30) */
+  const st=rotStage(); const seq=st==="pre"?[0,2,3,4]:st==="done"?[1,2,3,4]:[0,1,2,3,4];   /* 13 Dec 17:15: tee/18th box once per cycle */   /* 3 = OoM movers, 4 = OoM projected top 4 (13 Dec 17:15) */   /* 3 = Order of Merit (13 Dec 16:30) */
   /* hold the tee box while the next group is due off within 3 min */
   if(VIEW===0&&DATA.R>=3&&st==="live"&&ROT_HOLD<ROT_CFG.holdMax){ const nt=nextTee(); if(nt&&nt.mins<=ROT_CFG.holdMin){ ROT_HOLD+=5; drawApp(); setTimeout(rotate,5000); return; } }
   ROT_HOLD=0;
