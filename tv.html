@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="build" content="Build 13 Dec 16:00"><meta charset="utf-8"><style id="qw-theme">:root {
+<html lang="en"><head><meta name="build" content="Build 13 Dec 16:10"><meta charset="utf-8"><style id="qw-theme">:root {
   --contextual-navbar-foreground-color: #000000 !important;
   --connection-foreground-color: #FFFFFF !important;
   --automation-foreground-color: #FFFFFF !important;
@@ -1066,6 +1066,15 @@ body.idle,body.idle *{cursor:none!important}
 .lc .lc-ly.bx .lc-bx .lc-col{flex:1;min-height:0;padding:calc(var(--lc-pad)*.4)!important;justify-content:center!important;border-left:0!important}
 .lc .lc-bx .lc-sc{flex:0 0 auto;background:#EAF4FA;border-top:1px solid #D5E3EE;border-left:0!important;padding:calc(var(--lc-pad)*.3) 0}
 .lc .lc-bx .lc-s+.lc-s{border-left:1px solid #D5E3EE}
+/* 13 Dec 16:10: in the boxes the photo shrinks only as much as a 2-line name needs; content pinned to the top if it still overflows */
+.lc .lc-ly.bx .lc-bx .lc-col{justify-content:safe center!important;overflow:hidden}
+.lc .lc-ly.bx .lc-bx .lc-ph{flex:0 1 var(--lc-p);width:auto!important;height:auto!important;aspect-ratio:1/1;max-width:100%;min-height:64px}
+.lc .lc-ly.bx.n3 .lc-bx .lc-ph{flex-basis:var(--lc-p3)}
+.lc .lc-ly.bx .lc-bx .lc-tx{flex:0 0 auto;max-width:100%}
+.lc .lc-ly.bx .lc-bx .lc-nm.l2{font-size:calc(var(--lc-nf)*.82)}
+.lc .lc-ly.bx .lc-bx .lc-nm.l3{font-size:calc(var(--lc-nf)*.74)}
+.lc .lc-ly.bx.n3 .lc-bx .lc-nm.l2{font-size:calc(var(--lc-nf3)*.84)}
+.lc .lc-ly.bx.n3 .lc-bx .lc-nm.l3{font-size:calc(var(--lc-nf3)*.76)}
 .lc{--lc-p:170px;--lc-p3:150px;--lc-nf:30px;--lc-nf3:24px}
 
 </style></head><body>
@@ -1132,7 +1141,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 13 Dec 16:00";
+const TV_BUILD="Build 13 Dec 16:10";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
