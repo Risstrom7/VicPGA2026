@@ -881,7 +881,7 @@ body.idle,body.idle *{cursor:none!important}
 #t12 .rp.u{color:#C8102E;background:#FDECEC}#t12 .rp.e{color:#00305E;background:#E6EDF3}
 
 /* Hot rounds / Team: 5 rows share the panel height evenly so the last row is never squashed (13 Dec 12:25) */
-#panel{display:flex!important;flex-direction:column;overflow:hidden}
+#panel{display:flex;flex-direction:column;overflow:hidden}
 #panel h3,#panel .prow.hd,#panel .r3g,#panel .cutln{flex:0 0 auto}
 #panel .prow:not(.hd){flex:1 1 0;height:auto!important;min-height:0;max-height:72px}
 
@@ -899,7 +899,7 @@ body.idle,body.idle *{cursor:none!important}
  <div class="tick"><span class="lab" id="tklab">Live highlights</span><div class="tw"><div class="tr" id="tick"></div></div></div>
 </div>
 <script>
-const TV_BUILD="Build 13 Dec 12:30";
+const TV_BUILD="Build 13 Dec 12:35";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
