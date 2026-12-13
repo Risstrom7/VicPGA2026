@@ -899,7 +899,12 @@ body.idle,body.idle *{cursor:none!important}
  <div class="tick"><span class="lab" id="tklab">Live highlights</span><div class="tw"><div class="tr" id="tick"></div></div></div>
 </div>
 <script>
-const TV_BUILD="Build 13 Dec 12:35";
+/* names each under-par hole in a run, e.g. "birdie, eagle, birdie" (13 Dec 12:40) */
+function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.par[i]||0); return d<=-3?"albatross":d===-2?"eagle":"birdie";}); return {all:k.every(v=>v==="birdie"), list:k}; }
+function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+  if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
+
+const TV_BUILD="Build 13 Dec 12:40";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -1067,7 +1072,7 @@ function build(s){
       else if(d<=-2) ev.push({at,c:"eg",txt:`<b>${rk(d)}</b> · ${esc(x.name)} · ${ord(i+1)}${prevD>0?` (bounce-back after a ${prevD===1?"bogey":"double"})`:""}`});
       else if(d===-1){ if(prevD>0) ev.push({at,c:"mv",txt:`<b>Bounce-back</b> · ${esc(x.name)} · birdie on the ${ord(i+1)} after a ${prevD===1?"bogey":"double"} on the ${ord(prevH)}`,bird:x.id+"|"+k}); else ev.push({at,c:"bi",txt:`<b>Birdie</b> · ${esc(x.name)} · ${ord(i+1)}`,bird:x.id+"|"+k}); }
       else if(d>=2) ev.push({at,c:"db",txt:`<b>${rk(d)}</b> · ${esc(x.name)} · ${ord(i+1)}`});
-      if(d<0){ if(run===0) runStart=i+1; run++; if(run>=2){ for(let j=ev.length-1,c=0;j>=0&&c<run;j--){ if(ev[j].bird&&ev[j].bird.startsWith(x.id+"|")&&ev[j].c==="bi"){ ev[j].inStreak=true; c++; } } for(let j=ev.length-1;j>=0;j--){ if(ev[j].streak===x.id){ ev.splice(j,1); break; } } ev.push({at:at+1,c:"st",streak:x.id,txt:`<b>${run} birdies in a row</b> · ${esc(x.name)} · ${ord(runStart)}–${ord(i+1)}`}); } } else run=0;
+      if(d<0){ if(run===0) runStart=i+1; run++; if(run>=2){ for(let j=ev.length-1,c=0;j>=0&&c<run;j--){ if(ev[j].bird&&ev[j].bird.startsWith(x.id+"|")&&ev[j].c==="bi"){ ev[j].inStreak=true; c++; } } for(let j=ev.length-1;j>=0;j--){ if(ev[j].streak===x.id){ ev.splice(j,1); break; } } ev.push({at:at+1,c:"st",streak:x.id,txt:`<b>${run} under par in a row</b> · ${esc(x.name)} · ${ord(runStart)}–${ord(i+1)}`}); } } else run=0;
       prevD=d; prevH=i+1;
       if(rel<=-5&&rel<best){ best=rel; for(let j=ev.length-1;j>=0;j--){ if(ev[j].hot===x.id){ ev.splice(j,1); break; } } ev.push({at:at+2,c:"st",hot:x.id,txt:`<b>Hot round</b> · ${esc(x.name)} ${fmt(x.rd)} ${x.thru==="F"?"F":"thru "+esc(x.thru)}`}); }
     });
@@ -1301,9 +1306,9 @@ function popScan(){ if(!DATA||!DATA.P) return; const fresh=POP_SEEN===null; if(f
       if(+v===1) add(`${x.id}|${DATA.R}|${i}|ace`,{x,i,v:"1",kind:"hio",label:"Hole in one!"});
       else if(d<=-2) add(`${x.id}|${DATA.R}|${i}|eg`,{x,i,v:String(+v),kind:"eg",label:d<=-3?"Albatross!":"Eagle!"});
       else if(d===-1&&prevD>=2) add(`${x.id}|${DATA.R}|${i}|bb`,{x,i,v:"Birdie",sm:true,kind:"fire",label:"Bounce back!",hole:`Birdie on the ${ord(i+1)} after a ${prevD===2?"double bogey":prevD===3?"triple bogey":"+"+prevD} on the ${ord(sq[sq.indexOf(i)-1]+1)}`});
-      if(d<0){ run++; runH.push(i); if(run===2){ const Lr=(DATA.L||[]).find(y=>y.id===x.id), pn=Lr?parseInt(String(Lr.pos).replace("T",""),10):999; if(pn<=10||MARQ_POP.includes(x.name)) add(`${x.id}|${DATA.R}|${runH[0]}|s2`,{x,i,v:"2 in a row",sm:true,kind:"heat",label:"Heating up!",hole:`Birdies on the ${ord(runH[0]+1)} and ${ord(runH[1]+1)}`}); }
-        if(run===3) add(`${x.id}|${DATA.R}|${runH[0]}|s3`,{x,i,v:"3 in a row",sm:true,kind:"fire",label:"On fire!",hole:`Birdies on the ${runH.map(h=>ord(h+1)).join(", ")}`});
-        if(run===4) add(`${x.id}|${DATA.R}|${runH[0]}|s4`,{x,i,v:"4 in a row",sm:true,kind:"fire",label:"Red hot!",hole:`Birdies on the ${runH.map(h=>ord(h+1)).join(", ")}`}); }
+      if(d<0){ run++; runH.push(i); if(run===2){ const Lr=(DATA.L||[]).find(y=>y.id===x.id), pn=Lr?parseInt(String(Lr.pos).replace("T",""),10):999; if(pn<=10||MARQ_POP.includes(x.name)) add(`${x.id}|${DATA.R}|${runH[0]}|s2`,{x,i,v:"2 in a row",sm:true,kind:"heat",label:"Heating up!",hole:popRun(x,runH)}); }
+        if(run===3) add(`${x.id}|${DATA.R}|${runH[0]}|s3`,{x,i,v:"3 in a row",sm:true,kind:"fire",label:"On fire!",hole:popRun(x,runH)});
+        if(run===4) add(`${x.id}|${DATA.R}|${runH[0]}|s4`,{x,i,v:"4 in a row",sm:true,kind:"fire",label:"Red hot!",hole:popRun(x,runH)}); }
       else { run=0; runH=[]; }
       prevD=d; });
     if(x.n>0&&!isNaN(x.rd)&&x.rd<=-6) add(`${x.id}|${DATA.R}|hot`,{x,i:null,v:fmt(x.rd),sm:true,kind:"fire",label:"Hot round!",hole:`${fmt(x.rd)} for the round · thru ${x.thru}`});
@@ -1374,7 +1379,7 @@ const HL_CFG={
   prio:{winner:1,playoff:1,ace:1,alb:1,eagle:1,lead:1,regain:1,record:1,tied:1,streak3:1,recwatch:2,
         top5:2,b2b:2,sigbird:2,drop:2,hot:2,clubhouse:2,team:2,round:2, bounce:3,birdie:3},
   label:{winner:"WINNER",playoff:"PLAYOFF",ace:"HOLE-IN-ONE",alb:"ALBATROSS",eagle:"EAGLE",lead:"NEW LEADER",regain:"REGAINS THE LEAD",record:"COURSE RECORD",recwatch:"COURSE RECORD WATCH",tied:"TIED FOR THE LEAD",
-         streak3:"THREE IN A ROW",top5:"INTO TOP 5",b2b:"BACK-TO-BACK",sigbird:"BIRDIE",drop:"DROPPED SHOT",hot:"HOT ROUND",
+         streak3:"UNDER PAR STREAK",top5:"INTO TOP 5",b2b:"BACK-TO-BACK",sigbird:"BIRDIE",drop:"DROPPED SHOT",hot:"HOT ROUND",
          clubhouse:"CLUBHOUSE LEADER",team:"TEAM LEADER",round:"LOW ROUND",bounce:"BOUNCE BACK",birdie:"BIRDIE"},
   colour:{1:"#FFC400",2:"#00BAEE",3:"#7FD8F5",drop:"#FF6B6B",lead:"#FFFFFF",tied:"#FFFFFF",winner:"#FFC400",bounce:"#3DDC84",top5:"#3DDC84"}
 };
@@ -1413,10 +1418,10 @@ function hlDetect(D){
       /* streak run ending at this hole (respects 10th-tee starts) */
       let run=0, holes=[]; for(let j=k;j>=0;j--){ const ii=x.sq[j], vv=x.hs[ii]; if(!vv||(+vv-(x.par[ii]||0))>=0) break; run++; holes.unshift(ii+1); }
       const prevI=k>0?x.sq[k-1]:null, prevD=prevI!=null&&x.hs[prevI]?(+x.hs[prevI]-(x.par[prevI]||0)):0;
-      if(d<0&&run>=3){ hlDropWhere(h=>h.pid===x.id&&(h.type==="b2b"||h.type==="birdie"||h.type==="sigbird"||(h.type==="streak3"&&h.run<run)));
-        hlAdd(x.id+"|"+D.R+"|streak|"+holes[0],{type:"streak3",pid:x.id,hole:i,run,at,replace:true,txt:`${esc(x.name)} birdies ${run} consecutive holes (${holes[0]}–${holes[holes.length-1]}), moves to ${fmt(x.tot)}`}); }
+      if(d<0&&run>=3){ { const rk=runKinds(x,holes); HL_CFG.label.streak3=rk.all?(run===3?"THREE IN A ROW":run===4?"FOUR IN A ROW":run+" IN A ROW"):"UNDER PAR STREAK"; } hlDropWhere(h=>h.pid===x.id&&(h.type==="b2b"||h.type==="birdie"||h.type==="sigbird"||(h.type==="streak3"&&h.run<run)));
+        hlAdd(x.id+"|"+D.R+"|streak|"+holes[0],{type:"streak3",pid:x.id,hole:i,run,at,replace:true,txt:(()=>{const rk=runKinds(x,holes); return rk.all?`${esc(x.name)} birdies ${run} consecutive holes (${holes[0]}–${holes[holes.length-1]}), moves to ${fmt(x.tot)}`:`${esc(x.name)} goes ${rk.list.join("–")} on ${holes[0]}–${holes[holes.length-1]}, moves to ${fmt(x.tot)}`;})()}); }
       else if(d===-1&&run===2&&(near||MARQ_POP.includes(x.name))){ hlDropWhere(h=>h.pid===x.id&&(h.type==="birdie"||h.type==="sigbird")&&h.hole===x.sq[k-1]);
-        hlAdd(pk+"b2b",{type:"b2b",pid:x.id,hole:i,at,txt:`${esc(x.name)} birdies holes ${holes[0]} and ${holes[1]}`}); }
+        hlAdd(pk+"b2b",{type:"b2b",pid:x.id,hole:i,at,txt:(()=>{const rk=runKinds(x,holes); return rk.all?`${esc(x.name)} birdies holes ${holes[0]} and ${holes[1]}`:`${esc(x.name)} goes ${rk.list.join("–")} on ${holes[0]} and ${holes[1]}`;})()}); }
       else if(d===-1&&prevD>=1) hlAdd(pk+"bounce",{type:"bounce",pid:x.id,hole:i,at,txt:`${esc(x.name)} birdies the ${ordH(i+1)} after a ${prevD===1?"bogey":prevD===2?"double bogey":"+"+prevD} on ${prevI+1}`});
       else if(d===-1&&near) hlAdd(pk+"sigbird",{type:"sigbird",pid:x.id,hole:i,at,txt:`${esc(x.name)} birdies the ${ordH(i+1)}, moves to ${fmt(x.tot)}`});
       else if(d===-1) hlAdd(pk+"birdie",{type:"birdie",pid:x.id,hole:i,at,txt:`${esc(x.name)} birdies the ${ordH(i+1)}`});
