@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta name="build" content="Build 13 Dec 14:15"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta name="build" content="Build 13 Dec 14:35"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Victorian PGA Championship – TV Leaderboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -513,6 +513,17 @@ body.idle,body.idle *{cursor:none!important}
 #leader.lc{--lc-pad:20px;--lc-gap:20px;--lc-hf:36px;--lc-tw:150px;--lc-tl:13px;--lc-tf:56px;--lc-dot:12px;--lc-sh:23%;
   --lc-p1:176px;--lc-nf1:44px;--lc-p:140px;--lc-nf:34px;--lc-p3:108px;--lc-nf3:28px;--lc-cf:20px;--lc-sl:14px;--lc-sv:42px}
 #leader.lc .lc-pl{padding:8px 0}
+
+/* ===== Leader card: header floats over the corners, much bigger photos (13 Dec 14:35) ===== */
+.lc .lc-hd{position:absolute;left:0;right:0;top:0;z-index:3;align-items:flex-start;pointer-events:none}
+.lc .lc-hd .lc-tot{pointer-events:auto}
+.lc .lc-bd{flex:1}
+.lc .lc-ly .lc-pl{padding:0!important}
+.lc .lc-ly:not(.n1) .lc-col{justify-content:flex-end;padding-bottom:calc(var(--lc-pad)*.6)}
+.lc .lc-ly.n1 .lc-col{padding-top:calc(var(--lc-hf)*1.2)}
+.lc .lc-ly.n1 .lc-tx{padding-top:calc(var(--lc-hf)*.8)}
+
+#leader.lc{--lc-hf:30px;--lc-tf:52px;--lc-tw:140px;--lc-p1:230px;--lc-nf1:52px;--lc-p:190px;--lc-nf:32px;--lc-p3:170px;--lc-nf3:26px;--lc-sh:20%;--lc-sv:40px}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class=logo src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><span class="fwarn" id="fwarn" style="display:none"></span><div class="clk" id="clk"></div></div>
@@ -575,7 +586,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 13 Dec 14:15";
+const TV_BUILD="Build 13 Dec 14:35";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -1196,7 +1207,7 @@ function stageOf(D){ const s=D.s||{}, T=TST||{}, P=D.P||[];
   const won=T.winner_found==="Y"||!!String(s.playoff_winner||"").trim(), po=(T.playoff==="Y"||s.playoff==="Y");
   const started=P.some(x=>x.n>0), oc=P.filter(x=>x.n>0&&x.n<18).length, allDone=P.length&&P.every(x=>x.n>=18);
   if(won) return {k:"complete",lbl:"Final"};
-  if(po) return {k:(T.po_holes&&+T.po_holes>0)||P.some(x=>(x.hs5||[]).length)?"playoff":"playoffreq",lbl:(T.po_holes&&+T.po_holes>0)?"Playoff in progress":"Playoff required"};
+  if(po){ const R5=+(T.po_round||ROUNDS+1), E5=(s.scores&&s.scores.scores_entry)||[]; const started=(T.po_holes&&+T.po_holes>0)||E5.some(p=>p[`playoff_R${R5}`]==="Y"&&String(p[`hole_scores_R${R5}`]||"").split(",").some(v=>v.trim()&&v.trim()!=="0")); return {k:started?"playoff":"playoffreq",lbl:started?"Playoff in progress":"Playoff required"}; }
   if(String(s.play_suspended||"")==="Y") return {k:"suspended",lbl:`Round ${D.R} · Play suspended`};
   if(allDone||(String(s.last_round_complete||"")==="Y"&&+s.rounds_played===D.R)) return {k:"roundend",lbl:D.R>=ROUNDS?"Final round complete":`Round ${D.R} complete`};
   if(!started) return {k:"pre",lbl:`Round ${D.R} · Awaiting first tee time`};
@@ -1218,7 +1229,7 @@ function drawChamp(){ const el=document.getElementById("champ"); if(!el) return;
 function playoffBox(D){ const s=D.s||{}, T=TST||{}; const st=stageOf(D); if(st.k!=="playoff"&&st.k!=="playoffreq") return "";
   const E=(s.scores&&s.scores.scores_entry)||[], R=+(T.po_round||ROUNDS+1);
   let P=E.filter(p=>p[`playoff_R${R}`]==="Y"); if(!P.length){ const L=(D.L||[]); const b=L.length?L[0].tot:null; P=E.filter(p=>b!=null&&num(p.vspar)===b); }
-  const holes=String(T.po_playoff_holes||"").split(/[,|~\s]+/).map(v=>parseInt(v,10)).filter(v=>v>=1&&v<=18);
+  const holes=String(T.po_playoff_holes||"").split(/[,|~\s]+/).map(v=>parseInt(v,10)).filter(v=>v>=1&&v<=18); if(!holes.length) holes.push(18);   /* no hole list in the feed: sudden death on the 18th */
   const sc=p=>String(p[`hole_scores_R${R}`]||"").split(",").map(v=>v.trim()).filter((v,i,a)=>v!==""||a.slice(i).some(z=>z.trim()!==""));
   const played=Math.max(0,...P.map(p=>sc(p).filter(v=>v&&v!=="0").length));
   const nextHole=holes.length?holes[played%holes.length]:null, par=(D.cpar||[])[(nextHole||18)-1];
