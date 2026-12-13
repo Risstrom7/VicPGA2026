@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="build" content="Build 14 Dec 08:05"><meta charset="utf-8"><style id="qw-theme">:root {
+<html lang="en"><head><meta name="build" content="Build 14 Dec 08:15"><meta charset="utf-8"><style id="qw-theme">:root {
   --contextual-navbar-foreground-color: #000000 !important;
   --connection-foreground-color: #FFFFFF !important;
   --automation-foreground-color: #FFFFFF !important;
@@ -1083,6 +1083,11 @@ body.idle,body.idle *{cursor:none!important}
 .lc .lc-ly.bx.n3 .lc-bx .lc-nm.l3{font-size:calc(var(--lc-nf3)*.76)}
 .lc{--lc-p:170px;--lc-p3:150px;--lc-nf:30px;--lc-nf3:24px}
 
+
+/* OoM slides inside the top-right box during the champion card (14 Dec 08:15) */
+#leader .lcoom{height:100%;display:flex;flex-direction:column;overflow:hidden;--pfs:30px}
+#leader .lcoom .prow:not(.hd){flex:1 1 0;height:auto!important;min-height:0;max-height:72px;font-size:30px!important}
+#leader .lcoom h3{font-size:28px!important}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class="logo" src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><span class="fwarn" id="fwarn" style="display:none"></span><div class="clk" id="clk"></div></div>
@@ -1148,7 +1153,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 14 Dec 08:05";
+const TV_BUILD="Build 14 Dec 08:15";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -1390,13 +1395,17 @@ function nextPage(){ if(!DATA||POP_ON||T12_ON) return; { const ce=document.getEl
   if(PAGE+1<PAGES_N){ PAGE++; trk.style.transition=`transform ${SCROLL_SEC}s ease-in-out`; trk.style.transform=`translateY(${-PAGE*PAGE_H}px)`; setTimeout(setMarker,SCROLL_SEC*1000); }
   else { // last page: fade back to the top
     vp.style.transition="opacity .6s"; vp.style.opacity="0";
-    setTimeout(()=>{PAGE=0; trk.style.transition="none"; trk.style.transform="translateY(0px)"; setMarker(); vp.style.opacity="1"; T12_DUE=!(DATA&&champInfo(DATA)); const ce=document.getElementById("champ"); if(DATA&&champInfo(DATA)&&ce){ ce.classList.add("on"); requestAnimationFrame(()=>ce.classList.add("vis")); CHAMP_SHOWN=Date.now(); clearTimeout(window._chT); window._chT=setTimeout(()=>{ ce.classList.remove("vis"); CHAMP_SHOWN=0; },30000); }   /* 14 Dec 08:05: exactly 30 s, then the leaderboard runs through again */ },650); }
+    setTimeout(()=>{PAGE=0; trk.style.transition="none"; trk.style.transform="translateY(0px)"; setMarker(); vp.style.opacity="1"; T12_DUE=!(DATA&&champInfo(DATA)); const ce=document.getElementById("champ"); if(DATA&&champInfo(DATA)&&ce){ ce.classList.add("on"); requestAnimationFrame(()=>ce.classList.add("vis")); CHAMP_SHOWN=Date.now(); clearTimeout(window._chT); clearTimeout(window._chO); CH_OOM=1; drawLeader(); window._chO=setTimeout(()=>{ CH_OOM=2; drawLeader(); },15000); window._chT=setTimeout(()=>{ ce.classList.remove("vis"); CHAMP_SHOWN=0; CH_OOM=0; drawLeader(); },30000); }   /* 14 Dec 08:05: exactly 30 s, then the leaderboard runs through again */ },650); }
 }
 function photo(x,size){
   const fs=Math.round(size*0.36), src=PHOTOS_EMB[String(x.id)]||"";
   return `<div class=ph style="width:${size}px;height:${size}px;font-size:${fs}px">${esc(initials(x.name))}${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:""}</div>`;}
+let CH_OOM=0;   /* 14 Dec 08:15: while the champion card is up, the top-right box shows OoM movers (1) then OoM top 4 (2) */
 function drawLeader(){
   if(!DATA) return; const {L}=DATA, el=document.getElementById("leader"); el.classList.remove("lp2");
+  if(CH_OOM&&typeof OOMD!=="undefined"&&OOMD&&OOMD.rows&&OOMD.rows.length){ const hasMv=OOMD.rows.some(x=>x.inEv&&x.mv>0); const h=(CH_OOM===1&&hasMv)?panelOOM():panelOOMTop(); const w=`<div class="panel lcoom fade">${h}</div>`;
+    if(el.dataset.sig!==w){ el.innerHTML=w; el.dataset.sig=w; el.dataset.lc=""; } return; }
+  if(el.dataset.sig){ el.dataset.sig=""; el.dataset.lc=""; }
   const best=L.length?L[0].tot:NaN, ld=L.length?L.filter(x=>x.tot===best):[];
   const ap=t=>{const m=String(t||"").match(/(\d{1,2}):(\d{2})/); if(!m) return ""; const h=+m[1]; return `${h%12||12}:${m[2]}${h<12?"am":"pm"}`;};
   lcMount(el, ld.map(x=>({id:x.id,name:x.name,nat:x.nat,rd:x.rd,n:(x.thru==="F"?18:(+x.thru||0)),thru:x.thru,tee:x.tee,time:x.thru})), {best, fmt, esc, ini:initials,
