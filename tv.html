@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="build" content="Build 14 Dec 08:30"><meta charset="utf-8"><style id="qw-theme">:root {
+<html lang="en"><head><meta name="build" content="Build 14 Dec 08:45"><meta charset="utf-8"><style id="qw-theme">:root {
   --contextual-navbar-foreground-color: #000000 !important;
   --connection-foreground-color: #FFFFFF !important;
   --automation-foreground-color: #FFFFFF !important;
@@ -1088,6 +1088,20 @@ body.idle,body.idle *{cursor:none!important}
 #leader .lcoom{height:100%;display:flex;flex-direction:column;overflow:hidden;--pfs:30px}
 #leader .lcoom .prow:not(.hd){flex:1 1 0;height:auto!important;min-height:0;max-height:72px;font-size:30px!important}
 #leader .lcoom h3{font-size:28px!important}
+
+/* full right-column Order of Merit during the champion card (14 Dec 08:45) */
+#stage .side{position:relative}
+#sideoom{position:absolute;inset:0;z-index:16;background:#fff;border-radius:12px;padding:18px 22px;display:none;flex-direction:column;color:#00305E;opacity:0;transition:opacity .6s;min-height:0}
+#sideoom.on{display:flex}#sideoom.vis{opacity:1}
+#sideoom .soh{display:flex;justify-content:space-between;align-items:baseline}#sideoom .soh b{font-size:36px;font-weight:900}#sideoom .soh small{font-size:18px;font-weight:800;color:#0089B0;letter-spacing:1px;text-transform:uppercase}
+#sideoom .sos{font-size:16px;color:#5B6B7B;margin:2px 0 10px}
+#sideoom .sor{display:grid;grid-template-columns:70px minmax(0,1fr) 100px 80px 80px;gap:10px;align-items:center;height:64px;border-bottom:1px solid #E0DED8;font-size:28px;padding:0 10px}
+#sideoom .sohd{height:40px;font-size:16px;font-weight:800;background:#E6F7FD;border-radius:6px;border:0}#sideoom .sohd span:nth-child(n+3){text-align:right}
+#sideoom .sovp{flex:1;min-height:0;overflow:hidden;margin-top:4px}
+#sideoom .sop{font-weight:900}#sideoom .son{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sideoom .son i{font-style:normal;font-size:16px;color:#666;margin-left:8px;font-weight:600}
+#sideoom .soout{color:#8A99A8}#sideoom .soout .son{font-weight:600}
+#sideoom .som,#sideoom .sog,#sideoom .sot{text-align:right}#sideoom .soup{color:#14833B;font-weight:900}#sideoom .sodn{color:#C8102E;font-weight:900}#sideoom .soeq{color:#9AA7B4}
+#sideoom .sonw{font-size:15px;font-weight:900;color:#fff;background:#00BAEE;border-radius:4px;padding:2px 6px}#sideoom .sog{color:#0089B0;font-weight:800;font-size:22px}#sideoom .sot{font-weight:900}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class="logo" src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><span class="fwarn" id="fwarn" style="display:none"></span><div class="clk" id="clk"></div></div>
@@ -1153,7 +1167,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 14 Dec 08:30";
+const TV_BUILD="Build 14 Dec 08:45";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -1395,11 +1409,29 @@ function nextPage(){ if(!DATA||POP_ON||T12_ON) return; { const ce=document.getEl
   if(PAGE+1<PAGES_N){ PAGE++; trk.style.transition=`transform ${SCROLL_SEC}s ease-in-out`; trk.style.transform=`translateY(${-PAGE*PAGE_H}px)`; setTimeout(setMarker,SCROLL_SEC*1000); }
   else { // last page: fade back to the top
     vp.style.transition="opacity .6s"; vp.style.opacity="0";
-    setTimeout(()=>{PAGE=0; trk.style.transition="none"; trk.style.transform="translateY(0px)"; setMarker(); vp.style.opacity="1"; T12_DUE=!(DATA&&champInfo(DATA)); const ce=document.getElementById("champ"); if(DATA&&champInfo(DATA)&&ce){ ce.classList.add("on"); requestAnimationFrame(()=>ce.classList.add("vis")); CHAMP_SHOWN=Date.now(); clearTimeout(window._chT); clearTimeout(window._chO); CH_OOM=1; drawLeader(); window._chO=setTimeout(()=>{ CH_OOM=2; drawLeader(); },15000); window._chT=setTimeout(()=>{ ce.classList.remove("vis"); CHAMP_SHOWN=0; CH_OOM=0; drawLeader(); },30000); }   /* 14 Dec 08:05: exactly 30 s, then the leaderboard runs through again */ },650); }
+    setTimeout(()=>{PAGE=0; trk.style.transition="none"; trk.style.transform="translateY(0px)"; setMarker(); vp.style.opacity="1"; T12_DUE=!(DATA&&champInfo(DATA)); const ce=document.getElementById("champ"); if(DATA&&champInfo(DATA)&&ce){ ce.classList.add("on"); requestAnimationFrame(()=>ce.classList.add("vis")); CHAMP_SHOWN=Date.now(); clearTimeout(window._chT); clearTimeout(window._chO); sideOOMShow(); window._chT=setTimeout(()=>{ ce.classList.remove("vis"); CHAMP_SHOWN=0; sideOOMHide(); },30000); }   /* 14 Dec 08:05: exactly 30 s, then the leaderboard runs through again */ },650); }
 }
 function photo(x,size){
   const fs=Math.round(size*0.36), src=PHOTOS_EMB[String(x.id)]||"";
   return `<div class=ph style="width:${size}px;height:${size}px;font-size:${fs}px">${esc(initials(x.name))}${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:""}</div>`;}
+
+/* ===== 14 Dec 08:45: while the 30 s champion card is up, the whole right column = scrolling full Order of Merit =====
+   Starts at 1st every time, holds 3 s, then scrolls at a readable speed (~1 row/s) until the champion card goes. */
+const SOM_CFG={holdSec:3, rowsPerSec:1};
+function sideOOMHTML(){ const R=((typeof OOMD!=="undefined"&&OOMD&&OOMD.rows)||[]).slice().sort((a,b)=>a.pos-b.pos); if(!R.length) return "";
+  const mv=x=>x.newE?`<span class=sonw>NEW</span>`:x.mv>0?`<span class=soup>▲${x.mv}</span>`:x.mv<0?`<span class=sodn>▼${-x.mv}</span>`:`<span class=soeq>–</span>`;
+  const fin=!!OOMD.final;
+  return `<div class=soh><b>Order of Merit</b><small>${fin?"Final · after this event":"Live · projected"}</small></div><div class=sos>Movement since before this event · grey = not in this event</div>
+    <div class="sor sohd"><span>Pos</span><span>Player</span><span>Move</span><span>+Pts</span><span>Pts</span></div>
+    <div class=sovp><div class=sotrk id=sotrk>${R.map(x=>`<div class="sor${x.inEv?"":" soout"}"><span class=sop>${x.pos}</span><span class=son>${esc(x.name)}<i>${esc(x.nat||"")}</i></span><span class=som>${mv(x)}</span><span class=sog>${x.inEv&&x.wk>0?"+"+Math.round(x.wk):""}</span><span class=sot>${Math.round(x.proj)}</span></div>`).join("")}</div></div>`; }
+function sideOOMShow(){ const side=document.querySelector("#stage .side"); if(!side) return; const h=sideOOMHTML(); if(!h) return;
+  let el=document.getElementById("sideoom"); if(!el){ el=document.createElement("div"); el.id="sideoom"; side.appendChild(el); }
+  el.innerHTML=h; el.className="on"; requestAnimationFrame(()=>el.classList.add("vis"));
+  const trk=document.getElementById("sotrk"), vp=el.querySelector(".sovp"); if(!trk||!vp) return;
+  trk.style.transition="none"; trk.style.transform="translateY(0)";
+  clearTimeout(window._soT); window._soT=setTimeout(()=>{ const rowH=(trk.firstElementChild&&trk.firstElementChild.offsetHeight)||64, dur=30-SOM_CFG.holdSec-1, dist=Math.max(0,Math.min(trk.scrollHeight-vp.clientHeight, rowH*SOM_CFG.rowsPerSec*dur));
+    trk.style.transition=`transform ${dur}s linear`; trk.style.transform=`translateY(${-dist}px)`; }, SOM_CFG.holdSec*1000); }
+function sideOOMHide(){ clearTimeout(window._soT); const el=document.getElementById("sideoom"); if(!el) return; el.classList.remove("vis"); setTimeout(()=>{ if(!el.classList.contains("vis")){ el.className=""; el.innerHTML=""; } },650); }
 let CH_OOM=0;   /* 14 Dec 08:15: while the champion card is up, the top-right box shows OoM movers (1) then OoM top 4 (2) */
 function drawLeader(){
   if(!DATA) return; const {L}=DATA, el=document.getElementById("leader"); el.classList.remove("lp2");
