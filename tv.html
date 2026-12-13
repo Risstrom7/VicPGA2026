@@ -864,6 +864,21 @@ body.idle,body.idle *{cursor:none!important}
 .pbx.nt.n4 .ntn b{font-size:31px!important}
 .lr .ln2 i,.lr .ln2 small,.lr .ln2 .pa2{color:#4A5A6A!important}
 .hla{color:#C9D6E3!important;font-size:22px!important}
+
+#t12 .nat{font-size:26px;font-weight:700;color:#4A5A6A;letter-spacing:1px;margin:2px 0 6px}
+
+/* Top players cards: more breathing room (13 Dec 12:12) */
+#t12 .g12{gap:32px!important}
+#t12 .c{justify-content:center;gap:0;padding:28px 16px!important}
+#t12 .pos{top:16px!important;left:18px!important}
+#t12 .ph{width:270px!important;height:270px!important;margin-bottom:22px}
+#t12 .nm{margin-top:0!important;line-height:1.15}
+#t12 .nat{margin:6px 0 16px!important}
+#t12 .tt{margin-bottom:14px;line-height:1}
+#t12 .sb{line-height:1.3}
+
+#t12 .rp{display:inline-block;font-weight:800;border-radius:6px;padding:0 10px;margin-right:12px}
+#t12 .rp.u{color:#C8102E;background:#FDECEC}#t12 .rp.e{color:#00305E;background:#E6EDF3}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class="logo" src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><span class="fwarn" id="fwarn" style="display:none"></span><div class="clk" id="clk"></div></div>
@@ -1316,10 +1331,11 @@ async function loadPartners(R){ if(PARTN_R===R&&Date.now()-PARTN_T<120000) retur
 
 /* ===== Top 12 photo showcase: after every 2 full leaderboard cycles ===== */
 const T12_SEC=15; let T12_CYC=0, T12_ON=false, T12_DUE=false;
+function t12ampm(t){const m=String(t||"").match(/(\d{1,2}):(\d{2})/); if(!m) return esc(t||""); const h=+m[1]; return `${h%12||12}:${m[2]}${h<12?"am":"pm"}`;}
 function t12Card(x){ const src=PHOTOS_EMB[String(x.id)]||""; const a=parseInt(String(x.spos||"").replace("T",""),10), b=parseInt(String(x.pos||"").replace("T",""),10);
   const mv=(!x.n||!a||!b||a===b)?`<span class=nn>–</span>`:a>b?`<span class=up>▲${a-b}</span>`:`<span class=dn>▼${b-a}</span>`;
   const th=x.thru==="F"?"F":isNaN(+x.thru)?"Tees off "+esc(x.thru):"Thru "+esc(x.thru);
-  return `<div class=c><div class=pos>${esc(x.pos)}</div><div class=ph>${esc(initials(x.name))}${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:""}</div><div class=nm>${esc(x.name)}<i>${esc(x.nat)}</i></div><div class="tt ${cls(x.tot)}">${fmt(x.tot)}</div><div class=sb>R${DATA.R} ${fmt(x.rd)} · ${th} · ${mv}</div></div>`; }
+  return `<div class=c><div class=pos>${esc(x.pos)}</div><div class=ph>${esc(initials(x.name))}${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:""}</div><div class=nm>${esc(x.name)}</div><div class=nat>${esc(x.nat)}</div><div class="tt ${cls(x.tot)}">${fmt(x.tot)}</div><div class=sb>${isNaN(+x.thru)&&x.thru!=="F"?t12ampm(x.thru):`${isNaN(x.rd)?"":`<span class="rp ${x.rd<0?"u":"e"}">${fmt(x.rd)}</span>`}${th}`}</div></div>`; }
 function t12Show(){ const el=document.getElementById("t12"); if(!el||!DATA||!DATA.L||DATA.L.length<3){ T12_ON=false; return; }
   const L=DATA.L; const n=9;   /* exactly 12: two pages of 6, ties at 12th cut off */
   const top=L.slice(0,Math.min(n,L.length)), pages=[]; for(let i=0;i<top.length;i+=3) pages.push(top.slice(i,i+3));
