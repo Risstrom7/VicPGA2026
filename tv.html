@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="build" content="Build 14 Dec 08:45"><meta charset="utf-8"><style id="qw-theme">:root {
+<html lang="en"><head><meta name="build" content="Build 14 Dec 08:50"><meta charset="utf-8"><style id="qw-theme">:root {
   --contextual-navbar-foreground-color: #000000 !important;
   --connection-foreground-color: #FFFFFF !important;
   --automation-foreground-color: #FFFFFF !important;
@@ -1167,7 +1167,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 14 Dec 08:45";
+const TV_BUILD="Build 14 Dec 08:50";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -1896,7 +1896,7 @@ function drawChamp(){ const el=document.getElementById("champ"); if(!el) return;
    <div class=chi><div class=chn>${esc(x.name)} <i>${esc(x.nat)}</i></div><div class=cht>${esc(C.name)}</div>
    <div class=chs><div><span>Total</span><b>${fmt(x.tot)}</b></div><div><span>${C.playoff?"Result":"Margin"}</span><b>${C.playoff?"Playoff":(C.margin?"by "+C.margin:"–")}</b></div><div><span>Final round</span><b>${fmt(x.rd)}</b></div></div>
    ${C.team?`<div class=chteam>Team winners: <b>${esc(C.team.pro)} &amp; ${esc(C.team.am)}</b> · ${fmt(C.team.tot)}</div>`:""}</div></div>`;
-  if(!/\bon\b/.test(el.className||"")){ el.className="on"; requestAnimationFrame(()=>{ el.className="on vis"; }); } }
+  /* 14 Dec 08:50: content only – the card is shown after each leaderboard run-through (with the OoM column), never straight away on page load */ }
 /* playoff box (replaces the 18th boxes while a playoff is required / under way) */
 function playoffBox(D){ const s=D.s||{}, T=TST||{}; const st=stageOf(D); if(st.k!=="playoff"&&st.k!=="playoffreq") return "";
   const E=(s.scores&&s.scores.scores_entry)||[], R=+(T.po_round||ROUNDS+1);
