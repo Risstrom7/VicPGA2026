@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="build" content="Build 14 Dec 08:50"><meta charset="utf-8"><style id="qw-theme">:root {
+<html lang="en"><head><meta name="build" content="Build 14 Dec 09:00"><meta charset="utf-8"><style id="qw-theme">:root {
   --contextual-navbar-foreground-color: #000000 !important;
   --connection-foreground-color: #FFFFFF !important;
   --automation-foreground-color: #FFFFFF !important;
@@ -1167,7 +1167,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 14 Dec 08:50";
+const TV_BUILD="Build 14 Dec 09:00";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -1417,7 +1417,7 @@ function photo(x,size){
 
 /* ===== 14 Dec 08:45: while the 30 s champion card is up, the whole right column = scrolling full Order of Merit =====
    Starts at 1st every time, holds 3 s, then scrolls at a readable speed (~1 row/s) until the champion card goes. */
-const SOM_CFG={holdSec:3, rowsPerSec:1};
+const SOM_CFG={holdSec:5, rowsPerSec:1};   /* 14 Dec 09:00: 5 s hold at the top */
 function sideOOMHTML(){ const R=((typeof OOMD!=="undefined"&&OOMD&&OOMD.rows)||[]).slice().sort((a,b)=>a.pos-b.pos); if(!R.length) return "";
   const mv=x=>x.newE?`<span class=sonw>NEW</span>`:x.mv>0?`<span class=soup>▲${x.mv}</span>`:x.mv<0?`<span class=sodn>▼${-x.mv}</span>`:`<span class=soeq>–</span>`;
   const fin=!!OOMD.final;
