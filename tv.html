@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="build" content="Build 13 Dec 15:55"><meta charset="utf-8"><style id="qw-theme">:root {
+<html lang="en"><head><meta name="build" content="Build 13 Dec 16:00"><meta charset="utf-8"><style id="qw-theme">:root {
   --contextual-navbar-foreground-color: #000000 !important;
   --connection-foreground-color: #FFFFFF !important;
   --automation-foreground-color: #FFFFFF !important;
@@ -1060,6 +1060,14 @@ body.idle,body.idle *{cursor:none!important}
 .lc .lc-ly .lc-col,.lc .lc-ly.n1 .lc-col{padding-top:var(--lc-top)!important;justify-content:center!important}
 .lc .lc-ly:not(.n1) .lc-col{padding-bottom:calc(var(--lc-pad)*.4)!important}
 
+/* 13 Dec 16:00: 2+ leaders each in their own box (photo, name, country, TODAY/THRU) */
+.lc .lc-ly.bx .lc-bxr{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:calc(var(--lc-pad)*.6);padding:var(--lc-top) calc(var(--lc-pad)*.7) calc(var(--lc-pad)*.7)!important}
+.lc .lc-bx{display:flex;flex-direction:column;min-width:0;min-height:0;background:#F3F8FC;border:1px solid #D5E3EE;border-radius:10px;overflow:hidden}
+.lc .lc-ly.bx .lc-bx .lc-col{flex:1;min-height:0;padding:calc(var(--lc-pad)*.4)!important;justify-content:center!important;border-left:0!important}
+.lc .lc-bx .lc-sc{flex:0 0 auto;background:#EAF4FA;border-top:1px solid #D5E3EE;border-left:0!important;padding:calc(var(--lc-pad)*.3) 0}
+.lc .lc-bx .lc-s+.lc-s{border-left:1px solid #D5E3EE}
+.lc{--lc-p:170px;--lc-p3:150px;--lc-nf:30px;--lc-nf3:24px}
+
 </style></head><body>
 <div id="stage">
  <div class="top"><img class="logo" src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><span class="fwarn" id="fwarn" style="display:none"></span><div class="clk" id="clk"></div></div>
@@ -1091,6 +1099,8 @@ function lcPageHTML(grp,o){ const n=grp.length, cls=n===1?"n1":n===3?"n3":"n2";
   const pic=x=>{ const s=o.photo(x); return `<span class=lc-ph>${o.esc(o.ini(x.name))}${s?`<img src="${o.esc(s)}" alt="" onerror="this.remove()">`:""}</span>`; };
   const cols=grp.map(x=>`<div class=lc-col${o.click?` data-pid="${o.esc(x.id)}" tabindex=0 role=button`:""}>${pic(x)}<div class=lc-tx><div class="lc-nm${lcNameCls(x.name)}">${o.esc(x.name)}</div><div class=lc-nt>${o.esc(x.nat||"")}</div></div></div>`).join("");
   const st=grp.map(x=>`<div class=lc-sc>${lcStats(x,o)}</div>`).join("");
+  if(n>1){ const bx=grp.map(x=>`<div class=lc-bx><div class=lc-col${o.click?` data-pid="${o.esc(x.id)}" tabindex=0 role=button`:""}>${pic(x)}<div class=lc-tx><div class="lc-nm${lcNameCls(x.name)}">${o.esc(x.name)}</div><div class=lc-nt>${o.esc(x.nat||"")}</div></div></div><div class=lc-sc>${lcStats(x,o)}</div></div>`).join("");
+    return {cls:cls+" bx", html:`<div class="lc-pl lc-bxr">${bx}</div>`}; }   /* 13 Dec 16:00: 2+ leaders each in their own box */
   return {cls, html:`<div class=lc-pl>${cols}</div><div class=lc-st>${st}</div>`}; }
 function lcHeadHTML(total,pages,page,o){ const dots=pages<=1?"":pages>LC_CFG.maxDots?`<b>${page+1} / ${pages}</b>`:Array.from({length:pages},(_,i)=>`<i class="${i===page?"on":""}"></i>`).join("");
   return `<span class=lc-tl>${lcTitle(total)}</span><span class=lc-dots>${dots}</span><div class=lc-tot><small>TOTAL</small><b>${o.fmt(o.best)}</b></div>`; }
@@ -1122,7 +1132,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 13 Dec 15:55";
+const TV_BUILD="Build 13 Dec 16:00";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
