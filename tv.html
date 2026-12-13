@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="build" content="Build 13 Dec 16:10"><meta charset="utf-8"><style id="qw-theme">:root {
+<html lang="en"><head><meta name="build" content="Build 13 Dec 16:30"><meta charset="utf-8"><style id="qw-theme">:root {
   --contextual-navbar-foreground-color: #000000 !important;
   --connection-foreground-color: #FFFFFF !important;
   --automation-foreground-color: #FFFFFF !important;
@@ -1141,7 +1141,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 13 Dec 16:10";
+const TV_BUILD="Build 13 Dec 16:30";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -1402,6 +1402,46 @@ const _teamsDone=(s,r)=>{const T=(s.team_scores&&s.team_scores.team_scores_entry
 const TEAM_FINAL_R=ROUNDS;   /* the last team cut (top 8 after R3) is before this round; from this round the field is final */
 function teamFinal(){ if(!DATA||DATA.R<TEAM_FINAL_R) return null; if(PARTN_R!==DATA.R||!PDRAW||!PDRAW.length) return null;
   const ids=new Set(PDRAW.filter(e=>String(e.name||"").includes("&")).map(e=>String(e.playerno||e.id))); return ids.size?ids:null; }
+
+/* ===== live Order of Merit (13 Dec 16:30) — shared by tv.html and oom.html =====
+   Positions/movement for players in this event come from the scores feed (oom_pos / oom_curr_pos / oom_diff_pos).
+   Points before the event come from the pre-event OoM file. This week's points are projected with the PGATA
+   table: Band 1 = 1,000 pts (prize fund under $400k); ties share the points for their places; amateurs get none
+   and their places pass to the next pro; only players in the live feed (made the cut) score. */
+const OOM_CFG={code:"97", total:1000};
+const OOM_PCT=[19,10.7,7.1,5.1,4.2,3.8,3.4,3.1,2.84,2.62,2.32,2.104,1.894,1.788,1.683,1.515,1.368,1.262,1.184,1.136,1.094,1.073,1.052,1.01,.947,.894,.821,.778,.747,.715,.684,.652,.631,.61,.589,.568,.547,.526,.505,.484,.463,.442,.421,.4,.379,.358,.337,.319,.301,.283,.271,.26,.249,.238,.228,.218,.213,.208,.204,.201,.198,.195,.193,.191,.189,.187,.185,.183,.181,.179,.178,.177,.176,.175,.174];
+let OOM_PRE=null, OOM_PRE_T=0;
+async function oomLoadPre(season){ if(OOM_PRE&&Date.now()-OOM_PRE_T<30*60000) return OOM_PRE;
+  try{ const j=await fetch(`https://api.aus.ocs-software.com/pgaaus/cache/aus/${season}/${season}-ooms-oom-${OOM_CFG.code}.json`,{cache:"no-store"}).then(r=>r.json());
+    const E=(j&&j.oom&&j.oom.oom_entry)||[]; if(E.length){ OOM_PRE={date:j.date_valid||"", after:j.last_tournament||"", list:E.map(e=>({id:String(e.playerno),name:String(e.name||"").replace(/\s*\([^)]*\)\s*$/,""),nat:e.nationality||"",pos:parseInt(e.pos,10)||null,pts:parseFloat(e.oom_value)||0}))}; OOM_PRE_T=Date.now(); } }catch(e){ console.warn("[oom] pre-event file failed:",e&&e.message); }
+  return OOM_PRE; }
+const oomNum=v=>{ v=String(v??"").trim(); if(!v||/^par$/i.test(v)||v==="E") return 0; const n=parseInt(v,10); return isNaN(n)?null:n; };
+function oomBuild(s,pre){ const E=((s&&s.scores&&s.scores.scores_entry)||[]).filter(p=>!String(p.playing_name||p.name||"").includes("&"));
+  const preBy=new Map(((pre&&pre.list)||[]).map(x=>[x.id,x]));
+  /* players in the event with a score, best first; amateurs and withdrawals take no places */
+  const F=E.map(p=>({id:String(p.member_no||""),name:p.playing_name||p.name||"",nat:p.nationality||"",tot:oomNum(p.vspar),am:/am/i.test(String(p.pro_ind||"")),
+      pos:parseInt(p.oom_pos,10)||0, was:parseInt(p.oom_curr_pos,10)||0, mv:parseInt(String(p.oom_diff_pos||"").replace("+",""),10)||0, tp:p.pos||"", thru:p.holes||""}))
+    .filter(x=>x.id&&x.tot!=null&&Math.abs(x.tot)<50);
+  const pros=F.filter(x=>!x.am).sort((a,b)=>a.tot-b.tot); let i=0;
+  while(i<pros.length){ let j=i; while(j<pros.length&&pros[j].tot===pros[i].tot) j++; let sum=0; for(let k=i;k<j;k++) sum+=OOM_PCT[k]||0;
+    const v=sum/(j-i)*OOM_CFG.total/100; for(let k=i;k<j;k++) pros[k].wk=v; i=j; }
+  const inEv=pros.filter(x=>x.pos>0).map(x=>{ const p=preBy.get(x.id); return Object.assign(x,{pre:p?p.pts:0, proj:(p?p.pts:0)+(x.wk||0), inEv:true}); });
+  const ids=new Set(inEv.map(x=>x.id)), taken=new Set(inEv.map(x=>x.pos));
+  const out=((pre&&pre.list)||[]).filter(x=>!ids.has(x.id)&&!F.some(y=>y.id===x.id&&y.am)).sort((a,b)=>b.pts-a.pts);
+  const rows=inEv.slice(); let p=1;
+  out.forEach(x=>{ while(taken.has(p)) p++; rows.push({id:x.id,name:x.name,nat:x.nat,pos:p,was:x.pos||0,mv:(x.pos||p)-p,pre:x.pts,wk:0,proj:x.pts,inEv:false}); p++; });
+  rows.sort((a,b)=>a.pos-b.pos||b.proj-a.proj);
+  return {rows, pre}; }
+
+let OOMD=null;
+async function oomRefresh(s){ try{ const pre=await oomLoadPre("2026"); OOMD=oomBuild(s,pre); }catch(e){} }
+function panelOOM(){ const R=(OOMD&&OOMD.rows)||[]; const top=R.slice(0,5); const mv=R.filter(x=>x.inEv&&x.mv>0).sort((a,b)=>b.mv-a.mv).slice(0,3);
+  const g='grid-template-columns:64px minmax(0,1fr) 90px 90px';
+  const mvH=x=>x.mv>0?`<b style="color:#14833B">▲ ${x.mv}</b>`:x.mv<0?`<b style="color:#C8102E">▼ ${-x.mv}</b>`:`<span style="color:#9AA7B4">–</span>`;
+  return `<h3>Order of Merit <small>Live · projected</small></h3><div class="prow hd" style="${g}"><span>Pos</span><span>Player</span><span class=r>Move</span><span class=r>Pts</span></div>`+
+    top.map(x=>`<div class=prow style="${g}"><span><b>${x.pos}</b></span><span style="${x.inEv?"":"opacity:.6"}">${esc(x.name)}<i>${esc(x.nat)}</i></span><span class=r>${mvH(x)}</span><span class=r><b>${Math.round(x.proj)}</b></span></div>`).join("")+
+    (mv.length?`<div class="prow hd" style="grid-template-columns:minmax(0,1fr) 150px 90px;margin-top:6px"><span>Biggest movers</span><span class=r>OoM</span><span class=r></span></div>`+
+    mv.map(x=>`<div class=prow style="grid-template-columns:minmax(0,1fr) 150px 90px"><span>${esc(x.name)}<i>${esc(x.nat)}</i></span><span class=r>${x.was} → ${x.pos}</span><span class=r><b style="color:#14833B">▲ ${x.mv}</b></span></div>`).join(""):""); }
 function panelTeam(){const {teams}=DATA; const fin=teamFinal();
   if(fin){ const L=teams.filter(t=>fin.has(String(t.id))); const best=L.length?L[0].tot:NaN;
     let i=0; L.forEach((t,k)=>{ if(k===0||t.tot!==L[k-1].tot) i=k+1; t._p=(L.filter(y=>y.tot===t.tot).length>1?"T":"")+i; });
@@ -1466,7 +1506,7 @@ let VIEW=0; const VIEW_SEC=[20,10,10];
 function drawPanel(){ if(!DATA) return; const app=document.getElementById("app"), el=document.getElementById("panel");
   if(DATA.R>=3) app.classList.add("r3");   /* Round 3+: same rotation as Rounds 1-2 (tee + 18th, Hot rounds, Team top 8) */
   if(VIEW===0){ app.style.display=""; el.style.display="none"; return; }
-  app.style.display="none"; el.style.display=""; el.innerHTML=(VIEW===1?panelHot:panelTeam)();
+  app.style.display="none"; el.style.display=""; el.innerHTML=(VIEW===1?panelHot:VIEW===3?panelOOM:panelTeam)();
   { const rot=document.getElementById("rot"), H=(rot&&rot.clientHeight)||560, n=VIEW===1?6:(teamFinal()?Math.max(6,(DATA.teams||[]).filter(x=>teamFinal().has(String(x.id))).length):(DATA.R>=3?8.6:8)); const rh=Math.max(46,Math.min(84,Math.floor((H-24-48-40)/n)));
     el.style.setProperty("--prh",rh+"px"); el.style.setProperty("--pfs",Math.min(30,Math.round(rh*0.42))+"px"); } el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
 /* ===== side panel rotation (13 Dec 11:35) =====
@@ -1479,14 +1519,14 @@ function rotStage(){ const P=(DATA&&DATA.P)||[]; const started=P.some(x=>x.n>0),
   if(!started) return "pre"; if(!oc&&!P.some(x=>x.n===0)) return "done"; if(DATA.R>=3&&!nextTee()) return "teed"; return "live"; }
 function rotHas(v,st){ if(!DATA) return false; const P=DATA.P||[];
   if(v===1) return P.some(x=>x.n>0&&!isNaN(x.rd)&&x.rd<0);
-  if(v===2) return (DATA.teams||[]).length>0;
+  if(v===2) return (DATA.teams||[]).length>0;   if(v===3) return !!(OOMD&&OOMD.rows.some(x=>x.inEv));
   if(st==="done") return false;
   if(st==="teed"&&DATA.R>=3){ try{ const PL=ocPlaceAll(DATA); return (((PL.HC.OPEN||{})[18])||[]).length>0; }catch(e){ return true; } }
   return true; }
 function on18(){ try{ if(!DATA||DATA.R<3) return false; const PL=ocPlaceAll(DATA); return (((PL.HC.OPEN||{})[18])||[]).length>0; }catch(e){ return false; } }
 function rotate(){ if(!DATA){ setTimeout(rotate,1000); return; }
   if(POP_ON||T12_ON){ setTimeout(rotate,1000); return; }
-  const st=rotStage(); const seq=st==="pre"?[0,2]:st==="done"?[1,2]:[0,1,0,2];
+  const st=rotStage(); const seq=st==="pre"?[0,2,3]:st==="done"?[1,2,3]:[0,1,0,2,0,3];   /* 3 = Order of Merit (13 Dec 16:30) */
   /* hold the tee box while the next group is due off within 3 min */
   if(VIEW===0&&DATA.R>=3&&st==="live"&&ROT_HOLD<ROT_CFG.holdMax){ const nt=nextTee(); if(nt&&nt.mins<=ROT_CFG.holdMin){ ROT_HOLD+=5; drawApp(); setTimeout(rotate,5000); return; } }
   ROT_HOLD=0;
@@ -1799,7 +1839,7 @@ function feedWarn(D){ const el=document.getElementById("fwarn"); if(!el) return;
 let _LSEQ=0;
 async function load(){const _me=++_LSEQ; if(load._busy&&Date.now()-load._busy<15000) return; load._busy=Date.now();
   try{const r=await fetch(FEED,{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+(r.status||"error")); let s=await r.json(); if(!s||!s.scores) throw new Error("no scores in feed");
-    s=await withNextDraw(s); await loadMC(s); await loadTST(); if(_me!==_LSEQ) return; DATA=build(s); FEED_LASTOK=Date.now(); FEED_FAILS=0;
+    s=await withNextDraw(s); await loadMC(s); await loadTST(); if(_me!==_LSEQ) return; DATA=build(s); oomRefresh(s); FEED_LASTOK=Date.now(); FEED_FAILS=0;
     await loadPartners(DATA.R); if(_me!==_LSEQ) return; addTeamOnly(); drawTop(); drawLB(); drawLeader(); drawApp(); drawPanel(); drawTick(); popScan(); drawChamp(); feedWarn(DATA);}
   catch(e){ FEED_FAILS++; console.warn("[tv] scores feed failed:",e&&e.message); feedWarn(DATA); }
   finally{ load._busy=0; } }
