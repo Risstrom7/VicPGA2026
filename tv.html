@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="build" content="Build 14 Dec 08:15"><meta charset="utf-8"><style id="qw-theme">:root {
+<html lang="en"><head><meta name="build" content="Build 14 Dec 08:30"><meta charset="utf-8"><style id="qw-theme">:root {
   --contextual-navbar-foreground-color: #000000 !important;
   --connection-foreground-color: #FFFFFF !important;
   --automation-foreground-color: #FFFFFF !important;
@@ -1153,7 +1153,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 14 Dec 08:15";
+const TV_BUILD="Build 14 Dec 08:30";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -1433,9 +1433,16 @@ async function oomLoadPre(season){ if(OOM_PRE&&Date.now()-OOM_PRE_T<30*60000) re
     const E=(j&&j.oom&&j.oom.oom_entry)||[]; if(E.length){ OOM_PRE={date:j.date_valid||"", after:j.last_tournament||"", list:E.map(e=>({id:String(e.playerno),name:String(e.name||"").replace(/\s*\([^)]*\)\s*$/,""),nat:e.nationality||"",pos:parseInt(e.pos,10)||null,pts:parseFloat(e.oom_value)||0}))}; OOM_PRE_T=Date.now(); } }catch(e){ console.warn("[oom] pre-event file failed:",e&&e.message); }
   return OOM_PRE; }
 const oomNum=v=>{ v=String(v??"").trim(); if(!v||/^par$/i.test(v)||v==="E") return 0; const n=parseInt(v,10); return isNaN(n)?null:n; };
+const OOM_SNAP_DATE="6th December 2026", OOM_SNAP={"026487":[1,760.0],"009822":[2,657.71],"003628":[3,476.98],"010493":[4,372.62],"014432":[5,367.29],"010644":[6,349.98],"014541":[7,313.5],"015525":[8,280.5],"025233":[9,250.85],"011383":[10,247.51],"011157":[11,246.91],"033755":[12,246.87],"020244":[13,245.44],"010317":[14,233.87],"005571":[15,220.03],"014514":[16,188.42],"014456":[17,179.4],"018221":[18,168.52],"016973":[19,167.97],"015435":[20,166.04],"024185":[21,160.83],"023682":[22,158.17],"025820":[23,157.98],"006720":[24,145.0],"010367":[25,141.1],"027366":[26,116.79],"014383":[27,111.14],"018536":[28,109.2],"009748":[29,108.64],"011574":[30,97.37],"024435":[31,89.96],"022171":[32,89.84],"023604":[33,87.72],"033942":[34,83.01],"014986":[35,81.71],"008991":[36,81.25],"003711":[37,80.24],"011064":[38,78.0],"008992":[39,75.36],"014718":[40,74.72],"031971":[41,74.01],"014916":[42,71.0],"014976":[43,68.38],"031338":[44,68.19],"009010":[45,67.62],"009714":[46,67.6],"014868":[47,65.88],"033925":[48,65.35],"019670":[49,62.5],"014753":[50,60.13],"007201":[51,59.67],"005748":[52,58.2],"006234":[53,57.66],"010441":[54,57.49],"020227":[55,57.05],"009749":[56,56.34],"018590":[57,55.31],"008722":[58,51.3],"018134":[59,51.18],"018912":[60,50.43],"009977":[61,45.63],"017777":[62,44.72],"008725":[63,44.55],"009048":[64,43.09],"010472":[65,42.75],"016445":[66,40.85],"015476":[66,40.85],"021766":[68,40.28],"023691":[69,39.82],"031851":[70,39.16],"022405":[71,38.37],"014878":[72,35.54],"031919":[73,34.44],"006175":[74,34.4],"012106":[75,33.91],"025801":[76,32.86],"006804":[77,31.19],"011630":[78,31.0],"033848":[79,29.7],"010331":[80,29.23],"009990":[81,28.65],"005326":[82,28.64],"007705":[83,28.34],"004823":[84,28.21],"018080":[85,27.94],"025701":[86,27.54],"015995":[87,27.35],"018400":[87,27.35],"017217":[89,27.2],"010921":[90,26.37],"014833":[91,25.52],"009442":[92,24.71],"006638":[92,24.71],"016900":[94,24.23],"023154":[95,23.92],"015964":[96,23.89],"004077":[97,23.27],"008522":[98,20.57],"024178":[99,20.53],"014347":[100,20.15],"024497":[101,19.92],"016444":[102,18.41],"022978":[103,17.14],"009330":[104,15.86],"018310":[105,15.61],"023592":[106,14.83],"014638":[107,14.32],"003640":[108,14.14],"022977":[109,13.98],"019849":[110,13.4],"025913":[111,13.26],"020376":[112,13.09],"008995":[113,12.33],"023761":[114,12.0],"004562":[114,12.0],"018135":[116,11.5],"022481":[117,11.36],"020753":[118,11.22],"032834":[118,11.22],"017079":[120,11.15],"008515":[121,11.08],"009482":[122,10.57],"025834":[122,10.57],"034621":[124,10.41],"022968":[125,10.38],"031905":[126,9.85],"024035":[127,9.76],"019846":[128,8.69],"025240":[129,8.56],"023515":[130,8.54],"010007":[131,8.52],"018279":[132,8.37],"025191":[133,8.27],"026166":[134,8.23],"007988":[135,8.17],"008503":[136,7.6],"011352":[137,7.32],"031805":[138,6.88],"014771":[139,6.31],"007551":[139,6.31],"008510":[139,6.31],"018120":[139,6.31],"031892":[143,6.2],"023794":[144,5.16],"023902":[145,4.63],"023547":[146,4.32],"010574":[147,3.69],"032140":[147,3.69],"023476":[149,3.19],"024433":[149,3.19],"023958":[151,3.01],"033824":[152,2.77],"005744":[152,2.77],"022468":[154,2.71],"008335":[155,2.55]};   /* pre-event OoM (as at 6th December 2026), saved 13 Dec */
 function oomBuild(s,pre){ const E=((s&&s.scores&&s.scores.scores_entry)||[]).filter(p=>!String(p.playing_name||p.name||"").includes("&"));
+  const live=E.some(p=>parseInt(p.oom_pos,10)>0);
+  /* 14 Dec 08:30: event over – OCS clears the live fields and publishes the updated OoM. Compare it with the saved pre-event list. */
+  if(!live&&pre&&pre.list&&pre.list.length&&pre.date&&pre.date!==OOM_SNAP_DATE){
+    const by=new Map(E.map(p=>[String(p.member_no||""),p]));
+    const rows=pre.list.map(x=>{ const b=OOM_SNAP[x.id], p=by.get(x.id); const was=b?b[0]:0;
+      return {id:x.id,name:x.name,nat:x.nat,pos:x.pos||0,was,mv:was?was-(x.pos||0):0,pre:b?b[1]:0,wk:x.pts-(b?b[1]:0),proj:x.pts,inEv:!!p,tp:p?p.pos||"":"",tot:p?oomNum(p.vspar):null,newE:!b}; });
+    rows.sort((a,b)=>a.pos-b.pos||b.proj-a.proj); return {rows,pre,final:true}; }
   const preBy=new Map(((pre&&pre.list)||[]).map(x=>[x.id,x]));
-  /* players in the event with a score, best first; amateurs and withdrawals take no places */
   const F=E.map(p=>({id:String(p.member_no||""),name:p.playing_name||p.name||"",nat:p.nationality||"",tot:oomNum(p.vspar),am:/am/i.test(String(p.pro_ind||"")),
       pos:parseInt(p.oom_pos,10)||0, was:parseInt(p.oom_curr_pos,10)||0, mv:parseInt(String(p.oom_diff_pos||"").replace("+",""),10)||0, tp:p.pos||"", thru:p.holes||""}))
     .filter(x=>x.id&&x.tot!=null&&Math.abs(x.tot)<50);
@@ -1448,19 +1455,19 @@ function oomBuild(s,pre){ const E=((s&&s.scores&&s.scores.scores_entry)||[]).fil
   const rows=inEv.slice(); let p=1;
   out.forEach(x=>{ while(taken.has(p)) p++; rows.push({id:x.id,name:x.name,nat:x.nat,pos:p,was:x.pos||0,mv:(x.pos||p)-p,pre:x.pts,wk:0,proj:x.pts,inEv:false}); p++; });
   rows.sort((a,b)=>a.pos-b.pos||b.proj-a.proj);
-  return {rows, pre}; }
+  return {rows, pre, final:false}; }
 
 let OOMD=null;
 async function oomRefresh(s){ try{ const pre=await oomLoadPre("2026"); OOMD=oomBuild(s,pre); }catch(e){} }
 function panelOOMTop(){ /* 13 Dec 17:15: projected top 4 of this event's players – pos | name | points */
   const R=((OOMD&&OOMD.rows)||[]).slice().sort((a,b)=>a.pos-b.pos).slice(0,4);   /* 13 Dec 17:40: true top 4 incl. players not in this event (greyed) */
   const g='grid-template-columns:80px minmax(0,1fr) 120px';
-  return `<h3>Order of Merit <small>Projected top 4</small></h3><div class="prow hd" style="${g}"><span>Pos</span><span>Player</span><span class=r>Pts</span></div>`+
+  return `<h3>Order of Merit <small>${OOMD&&OOMD.final?"Final top 4":"Projected top 4"}</small></h3><div class="prow hd" style="${g}"><span>Pos</span><span>Player</span><span class=r>Pts</span></div>`+
     R.map(x=>`<div class=prow style="${g}${x.inEv?"":";opacity:.55"}"><span><b>${x.pos}</b></span><span>${esc(x.name)}<i>${x.inEv?esc(x.nat):"Not playing"}</i></span><span class=r><b>${Math.round(x.proj)}</b></span></div>`).join(""); }
 function panelOOM(){ /* 13 Dec 17:10: movers only – top 5 moving up, name | was → now | ▲ places (same row size as Hot rounds) */
   const R=(OOMD&&OOMD.rows)||[]; const mv=R.filter(x=>x.inEv&&x.mv>0).sort((a,b)=>b.mv-a.mv||a.pos-b.pos).slice(0,5);
   const g='grid-template-columns:minmax(0,1fr) 190px 100px';
-  return `<h3>Order of Merit movers <small>Projected</small></h3>`+
+  return `<h3>Order of Merit movers <small>${OOMD&&OOMD.final?"Final":"Projected"}</small></h3>`+
     (mv.length?mv.map(x=>`<div class=prow style="${g}"><span>${esc(x.name)}<i>${esc(x.nat)}</i></span><span class=r style="color:#5B6B7B;font-size:.85em">${x.was||"–"} → <b style="color:#00305E;font-size:1.18em">${x.pos}</b></span><span class=r><b style="color:#14833B">▲${x.mv}</b></span></div>`).join(""):`<div class=empty>No Order of Merit movers yet.</div>`); }
 /* ===== team countback (13 Dec 17:50) — team event only =====
    Teams level on total in the top 8 (tie starting at 8th or better) are split on the latest round's team card: 18 holes, last 9, last 6, last 3, last hole,
