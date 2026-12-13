@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="build" content="Build 13 Dec 15:50"><meta charset="utf-8"><style id="qw-theme">:root {
+<html lang="en"><head><meta name="build" content="Build 13 Dec 15:55"><meta charset="utf-8"><style id="qw-theme">:root {
   --contextual-navbar-foreground-color: #000000 !important;
   --connection-foreground-color: #FFFFFF !important;
   --automation-foreground-color: #FFFFFF !important;
@@ -1055,6 +1055,11 @@ body.idle,body.idle *{cursor:none!important}
 .lc .lc-ly.n1 .lc-col{justify-content:center!important;padding-top:calc(var(--lc-hf)*1.6)!important}
 .lc .lc-ly.n1 .lc-tx{flex:0 1 auto!important;max-width:55%;padding-top:0!important}
 .lc .lc-ly:not(.n1) .lc-col{padding-top:calc(var(--lc-hf)*1.6)}
+/* 13 Dec 15:55: photos start below the TOTAL box so it never overlaps them */
+.lc{--lc-top:calc(var(--lc-pad) + var(--lc-tl) + var(--lc-tf) + var(--lc-pad)*.5 + 8px)}
+.lc .lc-ly .lc-col,.lc .lc-ly.n1 .lc-col{padding-top:var(--lc-top)!important;justify-content:center!important}
+.lc .lc-ly:not(.n1) .lc-col{padding-bottom:calc(var(--lc-pad)*.4)!important}
+
 </style></head><body>
 <div id="stage">
  <div class="top"><img class="logo" src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><span class="fwarn" id="fwarn" style="display:none"></span><div class="clk" id="clk"></div></div>
@@ -1117,7 +1122,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 13 Dec 15:50";
+const TV_BUILD="Build 13 Dec 15:55";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
