@@ -916,6 +916,28 @@ body.idle,body.idle *{cursor:none!important}
 .lp-tc em{font-style:normal;font-size:20px;font-weight:700;margin-top:4px}.lp-tc em i{font-style:normal}.lp-tc em i.u{color:#C8102E}
 .lp-many{flex:1;font-size:26px;font-weight:700;line-height:1.4}
 .lp-empty{flex:1;display:flex;align-items:center;justify-content:center;font-size:26px;color:#4A5A6A}
+
+/* ===== Top players: broadcast polish (13 Dec 13:20) ===== */
+#t12{padding:16px 24px!important}
+#t12 h2{font-size:40px!important;font-weight:900;letter-spacing:2px;margin:0 0 12px!important;color:#00305E}
+#t12 .g12{align-items:center!important;gap:28px!important}
+#t12 .c{height:85%;background:#F2F6FA!important;border:1px solid #D5DEE7;border-radius:14px;padding:20px 16px!important;justify-content:center;gap:0;box-sizing:border-box}
+#t12 .c.gold{border:3px solid #C9A227;box-shadow:0 0 0 1px rgba(201,162,39,.25)}
+#t12 .pos{background:#00305E!important;color:#fff!important;font-size:30px!important;font-weight:800;border-radius:8px;padding:4px 14px!important;top:14px!important;left:14px!important}
+#t12 .ph{width:235px!important;height:235px!important;border-width:5px!important;margin:0 0 16px!important;flex:0 0 auto}
+#t12 .nm{font-size:40px!important;font-weight:800;color:#00305E;line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0!important}
+#t12 .nat{display:flex;align-items:center;justify-content:center;gap:8px;font-size:24px!important;margin:6px 0 12px!important}
+#t12 .nat .fl{width:34px;height:auto;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+#t12 .tt{font-size:96px!important;font-weight:900;line-height:.95;margin:0!important;border-radius:10px;padding:0 12px;transition:background-color 1.2s ease}
+#t12 .tt.chg{animation:t12chg 2.4s ease}
+@keyframes t12chg{0%{background:rgba(0,186,238,.35)}100%{background:transparent}}
+#t12 .ttl{font-size:14px;font-weight:700;letter-spacing:2px;color:#6A7B8C;margin:4px 0 14px}
+#t12 .stc{display:grid;grid-template-columns:1fr 1fr;width:80%;border-top:1px solid #D5DEE7;padding-top:12px}
+#t12 .stc div{text-align:center}#t12 .stc div+div{border-left:1px solid #D5DEE7}
+#t12 .stc div.one{grid-column:1/-1}
+#t12 .stc small{display:block;font-size:14px;font-weight:700;letter-spacing:1.5px;color:#6A7B8C}
+#t12 .stc b{display:block;font-size:40px;font-weight:800;color:#00305E;line-height:1.15}#t12 .stc b.u{color:#C8102E}
+#t12 .sb,#t12 .rp{display:none}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class="logo" src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><span class="fwarn" id="fwarn" style="display:none"></span><div class="clk" id="clk"></div></div>
@@ -931,7 +953,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 13 Dec 13:15";
+const TV_BUILD="Build 13 Dec 13:20";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -1387,15 +1409,24 @@ async function loadPartners(R){ if(PARTN_R===R&&Date.now()-PARTN_T<120000) retur
 /* ===== Top 12 photo showcase: after every 2 full leaderboard cycles ===== */
 const T12_SEC=15; let T12_CYC=0, T12_ON=false, T12_DUE=false;
 function t12ampm(t){const m=String(t||"").match(/(\d{1,2}):(\d{2})/); if(!m) return esc(t||""); const h=+m[1]; return `${h%12||12}:${m[2]}${h<12?"am":"pm"}`;}
-function t12Card(x){ const src=PHOTOS_EMB[String(x.id)]||""; const a=parseInt(String(x.spos||"").replace("T",""),10), b=parseInt(String(x.pos||"").replace("T",""),10);
-  const mv=(!x.n||!a||!b||a===b)?`<span class=nn>–</span>`:a>b?`<span class=up>▲${a-b}</span>`:`<span class=dn>▼${b-a}</span>`;
-  const th=x.thru==="F"?"F":isNaN(+x.thru)?"Tees off "+esc(x.thru):"Thru "+esc(x.thru);
-  return `<div class=c><div class=pos>${esc(x.pos)}</div><div class=ph>${esc(initials(x.name))}${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:""}</div><div class=nm>${esc(x.name)}</div><div class=nat>${esc(x.nat)}</div><div class="tt ${cls(x.tot)}">${fmt(x.tot)}</div><div class=sb>${isNaN(+x.thru)&&x.thru!=="F"?t12ampm(x.thru):`${isNaN(x.rd)?"":`<span class="rp ${x.rd<0?"u":"e"}">${fmt(x.rd)}</span>`}${th}`}</div></div>`; }
+const T12_PREV={};   /* last total / round / thru shown per player, so only real changes flash */
+const ISO2={AUS:"au",NZL:"nz",CAN:"ca",USA:"us",ENG:"gb-eng",SCO:"gb-sct",WAL:"gb-wls",NIR:"gb-nir",IRL:"ie",RSA:"za",JPN:"jp",KOR:"kr",CHN:"cn",TPE:"tw",HKG:"hk",THA:"th",MAS:"my",SIN:"sg",PHI:"ph",IND:"in",FIJ:"fj",PNG:"pg",GER:"de",FRA:"fr",ESP:"es",ITA:"it",SWE:"se",NOR:"no",DEN:"dk",FIN:"fi",NED:"nl",BEL:"be",AUT:"at",SUI:"ch",ARG:"ar",CHI:"cl",COL:"co",MEX:"mx",BRA:"br",ZIM:"zw"};
+function t12Card(x){ const src=PHOTOS_EMB[String(x.id)]||"";
+  const started=!isNaN(+x.thru)||x.thru==="F", fin=x.thru==="F"||x.n>=18;
+  const rc=v=>isNaN(v)?"":v<0?" u":"";
+  const iso=ISO2[String(x.nat||"").toUpperCase()];
+  const flag=iso?`<img class=fl src="https://flagcdn.com/w40/${iso}.png" alt="" onerror="this.remove()">`:"";
+  const lead=String(x.pos||"").replace("T","")==="1";
+  const key=`${x.tot}|${x.rd}|${x.thru}`, prev=T12_PREV[x.id], chg=prev!==undefined&&prev!==key; T12_PREV[x.id]=key;
+  const cols=started
+    ? `<div><small>TODAY</small><b class="${rc(x.rd).trim()}">${isNaN(x.rd)?"–":fmt(x.rd)}</b></div><div><small>THRU</small><b>${fin?"F":esc(x.thru)}</b></div>`
+    : `<div class=one><small>TEE TIME</small><b>${t12ampm(x.thru)}</b></div>`;
+  return `<div class="c${lead?" gold":""}"><div class=pos>${esc(x.pos)}</div><div class=ph>${esc(initials(x.name))}${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:""}</div><div class=nm>${esc(x.name)}</div><div class=nat>${flag}${esc(x.nat)}</div><div class="tt${rc(x.tot)}${chg?" chg":""}">${fmt(x.tot)}</div><div class=ttl>TOTAL</div><div class=stc>${cols}</div></div>`; }
 function t12Show(){ const el=document.getElementById("t12"); if(!el||!DATA||!DATA.L||DATA.L.length<3){ T12_ON=false; return; }
   const L=DATA.L; const n=9;   /* exactly 12: two pages of 6, ties at 12th cut off */
   const top=L.slice(0,Math.min(n,L.length)), pages=[]; for(let i=0;i<top.length;i+=3) pages.push(top.slice(i,i+3));
   T12_ON=true; el.className="on"; let p=0;
-  const draw=()=>{ el.innerHTML=`<h2>Top players</h2><div class=g12>${pages[p].map(t12Card).join("")}</div>`; };
+  const draw=()=>{ el.innerHTML=`<h2>TOP PLAYERS</h2><div class=g12>${pages[p].map(t12Card).join("")}</div>`; };
   const step=()=>{ if(POP_ON){ setTimeout(step,1000); return; }
     if(p>=pages.length){ el.classList.remove("vis"); setTimeout(()=>{ el.className=""; el.innerHTML=""; T12_ON=false; PAGE=0; const trk=document.getElementById("trk"); if(trk){ trk.style.transition="none"; trk.style.transform="translateY(0px)"; } },650); return; }
     draw(); requestAnimationFrame(()=>el.classList.add("vis")); p++; setTimeout(step,T12_SEC*1000); };
