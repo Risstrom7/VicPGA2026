@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="build" content="Build 13 Dec 16:30"><meta charset="utf-8"><style id="qw-theme">:root {
+<html lang="en"><head><meta name="build" content="Build 13 Dec 17:15"><meta charset="utf-8"><style id="qw-theme">:root {
   --contextual-navbar-foreground-color: #000000 !important;
   --connection-foreground-color: #FFFFFF !important;
   --automation-foreground-color: #FFFFFF !important;
@@ -1141,7 +1141,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 13 Dec 16:30";
+const TV_BUILD="Build 13 Dec 17:15";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -1435,13 +1435,16 @@ function oomBuild(s,pre){ const E=((s&&s.scores&&s.scores.scores_entry)||[]).fil
 
 let OOMD=null;
 async function oomRefresh(s){ try{ const pre=await oomLoadPre("2026"); OOMD=oomBuild(s,pre); }catch(e){} }
-function panelOOM(){ const R=(OOMD&&OOMD.rows)||[]; const top=R.slice(0,5); const mv=R.filter(x=>x.inEv&&x.mv>0).sort((a,b)=>b.mv-a.mv).slice(0,3);
-  const g='grid-template-columns:64px minmax(0,1fr) 90px 90px';
-  const mvH=x=>x.mv>0?`<b style="color:#14833B">▲ ${x.mv}</b>`:x.mv<0?`<b style="color:#C8102E">▼ ${-x.mv}</b>`:`<span style="color:#9AA7B4">–</span>`;
-  return `<h3>Order of Merit <small>Live · projected</small></h3><div class="prow hd" style="${g}"><span>Pos</span><span>Player</span><span class=r>Move</span><span class=r>Pts</span></div>`+
-    top.map(x=>`<div class=prow style="${g}"><span><b>${x.pos}</b></span><span style="${x.inEv?"":"opacity:.6"}">${esc(x.name)}<i>${esc(x.nat)}</i></span><span class=r>${mvH(x)}</span><span class=r><b>${Math.round(x.proj)}</b></span></div>`).join("")+
-    (mv.length?`<div class="prow hd" style="grid-template-columns:minmax(0,1fr) 150px 90px;margin-top:6px"><span>Biggest movers</span><span class=r>OoM</span><span class=r></span></div>`+
-    mv.map(x=>`<div class=prow style="grid-template-columns:minmax(0,1fr) 150px 90px"><span>${esc(x.name)}<i>${esc(x.nat)}</i></span><span class=r>${x.was} → ${x.pos}</span><span class=r><b style="color:#14833B">▲ ${x.mv}</b></span></div>`).join(""):""); }
+function panelOOMTop(){ /* 13 Dec 17:15: projected top 4 of this event's players – pos | name | points */
+  const R=((OOMD&&OOMD.rows)||[]).filter(x=>x.inEv).sort((a,b)=>a.pos-b.pos).slice(0,4);
+  const g='grid-template-columns:80px minmax(0,1fr) 120px';
+  return `<h3>Order of Merit <small>Projected top 4</small></h3><div class="prow hd" style="${g}"><span>Pos</span><span>Player</span><span class=r>Pts</span></div>`+
+    R.map(x=>`<div class=prow style="${g}"><span><b>${x.pos}</b></span><span>${esc(x.name)}<i>${esc(x.nat)}</i></span><span class=r><b>${Math.round(x.proj)}</b></span></div>`).join(""); }
+function panelOOM(){ /* 13 Dec 17:10: movers only – top 5 moving up, name | was → now | ▲ places (same row size as Hot rounds) */
+  const R=(OOMD&&OOMD.rows)||[]; const mv=R.filter(x=>x.inEv&&x.mv>0).sort((a,b)=>b.mv-a.mv||a.pos-b.pos).slice(0,5);
+  const g='grid-template-columns:minmax(0,1fr) 190px 100px';
+  return `<h3>Order of Merit movers <small>Projected</small></h3>`+
+    (mv.length?mv.map(x=>`<div class=prow style="${g}"><span>${esc(x.name)}<i>${esc(x.nat)}</i></span><span class=r style="color:#5B6B7B;font-size:.85em">${x.was||"–"} → <b style="color:#00305E;font-size:1.18em">${x.pos}</b></span><span class=r><b style="color:#14833B">▲${x.mv}</b></span></div>`).join(""):`<div class=empty>No Order of Merit movers yet.</div>`); }
 function panelTeam(){const {teams}=DATA; const fin=teamFinal();
   if(fin){ const L=teams.filter(t=>fin.has(String(t.id))); const best=L.length?L[0].tot:NaN;
     let i=0; L.forEach((t,k)=>{ if(k===0||t.tot!==L[k-1].tot) i=k+1; t._p=(L.filter(y=>y.tot===t.tot).length>1?"T":"")+i; });
@@ -1506,7 +1509,7 @@ let VIEW=0; const VIEW_SEC=[20,10,10];
 function drawPanel(){ if(!DATA) return; const app=document.getElementById("app"), el=document.getElementById("panel");
   if(DATA.R>=3) app.classList.add("r3");   /* Round 3+: same rotation as Rounds 1-2 (tee + 18th, Hot rounds, Team top 8) */
   if(VIEW===0){ app.style.display=""; el.style.display="none"; return; }
-  app.style.display="none"; el.style.display=""; el.innerHTML=(VIEW===1?panelHot:VIEW===3?panelOOM:panelTeam)();
+  app.style.display="none"; el.style.display=""; el.innerHTML=(VIEW===1?panelHot:VIEW===3?panelOOM:VIEW===4?panelOOMTop:panelTeam)();
   { const rot=document.getElementById("rot"), H=(rot&&rot.clientHeight)||560, n=VIEW===1?6:(teamFinal()?Math.max(6,(DATA.teams||[]).filter(x=>teamFinal().has(String(x.id))).length):(DATA.R>=3?8.6:8)); const rh=Math.max(46,Math.min(84,Math.floor((H-24-48-40)/n)));
     el.style.setProperty("--prh",rh+"px"); el.style.setProperty("--pfs",Math.min(30,Math.round(rh*0.42))+"px"); } el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
 /* ===== side panel rotation (13 Dec 11:35) =====
@@ -1519,14 +1522,14 @@ function rotStage(){ const P=(DATA&&DATA.P)||[]; const started=P.some(x=>x.n>0),
   if(!started) return "pre"; if(!oc&&!P.some(x=>x.n===0)) return "done"; if(DATA.R>=3&&!nextTee()) return "teed"; return "live"; }
 function rotHas(v,st){ if(!DATA) return false; const P=DATA.P||[];
   if(v===1) return P.some(x=>x.n>0&&!isNaN(x.rd)&&x.rd<0);
-  if(v===2) return (DATA.teams||[]).length>0;   if(v===3) return !!(OOMD&&OOMD.rows.some(x=>x.inEv));
+  if(v===2) return (DATA.teams||[]).length>0;   if(v===3) return !!(OOMD&&OOMD.rows.some(x=>x.inEv&&x.mv>0));   if(v===4) return !!(OOMD&&OOMD.rows.some(x=>x.inEv));
   if(st==="done") return false;
   if(st==="teed"&&DATA.R>=3){ try{ const PL=ocPlaceAll(DATA); return (((PL.HC.OPEN||{})[18])||[]).length>0; }catch(e){ return true; } }
   return true; }
 function on18(){ try{ if(!DATA||DATA.R<3) return false; const PL=ocPlaceAll(DATA); return (((PL.HC.OPEN||{})[18])||[]).length>0; }catch(e){ return false; } }
 function rotate(){ if(!DATA){ setTimeout(rotate,1000); return; }
   if(POP_ON||T12_ON){ setTimeout(rotate,1000); return; }
-  const st=rotStage(); const seq=st==="pre"?[0,2,3]:st==="done"?[1,2,3]:[0,1,0,2,0,3];   /* 3 = Order of Merit (13 Dec 16:30) */
+  const st=rotStage(); const seq=st==="pre"?[0,2,3,4]:st==="done"?[1,2,3,4]:[0,1,0,2,0,3,4];   /* 3 = OoM movers, 4 = OoM projected top 4 (13 Dec 17:15) */   /* 3 = Order of Merit (13 Dec 16:30) */
   /* hold the tee box while the next group is due off within 3 min */
   if(VIEW===0&&DATA.R>=3&&st==="live"&&ROT_HOLD<ROT_CFG.holdMax){ const nt=nextTee(); if(nt&&nt.mins<=ROT_CFG.holdMin){ ROT_HOLD+=5; drawApp(); setTimeout(rotate,5000); return; } }
   ROT_HOLD=0;
