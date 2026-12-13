@@ -849,6 +849,21 @@ body.idle,body.idle *{cursor:none!important}
 .ntq{text-align:right;font-size:26px;font-weight:700;color:#00305E;font-variant-numeric:tabular-nums}
 .pbx.nt.n4 .ntn b{font-size:28px}.pbx.nt.n4 .ntt{font-size:34px}.pbx.nt.n4 .nav{width:50px;height:50px}
 .fade{animation:fd .5s ease}
+
+/* ===== 13 Dec 12:05 — wider side column (38%) + bigger, darker small text ===== */
+#stage .main{grid-template-columns:minmax(0,62fr) minmax(0,38fr)!important}
+.leader .ln{font-size:44px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lnat{font-size:26px!important;color:#33495E!important}
+.panel .prow{font-size:36px!important;height:66px!important}
+.panel .prow i,.row i{color:#4A5A6A!important;font-size:.68em!important;font-weight:600}
+.panel h3 small{font-size:22px!important;color:#33495E!important}
+.panel .prow.hd{font-size:20px!important;color:#00305E!important}
+.ntn b{font-size:34px!important}.ntn b i{font-size:20px!important;color:#4A5A6A!important}
+.ntp{font-size:19px!important}
+.nthd{font-size:15px!important;color:#4A5A6A!important}
+.pbx.nt.n4 .ntn b{font-size:31px!important}
+.lr .ln2 i,.lr .ln2 small,.lr .ln2 .pa2{color:#4A5A6A!important}
+.hla{color:#C9D6E3!important;font-size:22px!important}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class="logo" src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><span class="fwarn" id="fwarn" style="display:none"></span><div class="clk" id="clk"></div></div>
@@ -859,7 +874,7 @@ body.idle,body.idle *{cursor:none!important}
  <div class="tick"><span class="lab" id="tklab">Live highlights</span><div class="tw"><div class="tr" id="tick"></div></div></div>
 </div>
 <script>
-const TV_BUILD="Build 13 Dec 11:45";
+const TV_BUILD="Build 13 Dec 12:05";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
