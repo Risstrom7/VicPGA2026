@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="build" content="Build 13 Dec 17:55"><meta charset="utf-8"><style id="qw-theme">:root {
+<html lang="en"><head><meta name="build" content="Build 14 Dec 08:05"><meta charset="utf-8"><style id="qw-theme">:root {
   --contextual-navbar-foreground-color: #000000 !important;
   --connection-foreground-color: #FFFFFF !important;
   --automation-foreground-color: #FFFFFF !important;
@@ -31,7 +31,7 @@
   --visualization-foreground-color: #FFFFFF !important;
   --global-navbar-foreground-color: #5A5A5B !important;
   --chat-column-base: 720px !important;
-  --chat-column-max: 720px !important;
+  --chat-column-max: clamp(888px, 50vw, 1200px) !important;
   --color-bg: #faf9fc !important;
   --color-navbar-bg: #f9f9fb !important;
   --color-navbar-fg: #131920 !important;
@@ -786,6 +786,12 @@ body.idle,body.idle *{cursor:none!important}
 #champ .chs{display:flex;gap:18px;margin-top:26px}#champ .chs div{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 20px;min-width:150px}
 #champ .chs span{display:block;font-size:16px;font-weight:800;letter-spacing:1.5px;color:#00BAEE;text-transform:uppercase}#champ .chs b{font-size:46px;font-weight:900}
 #champ .chteam{margin-top:22px;font-size:26px;opacity:.95}
+/* 14 Dec 08:05: champion details always stay inside the card */
+#champ{overflow:hidden}#champ .chb{min-width:0;gap:clamp(20px,3vw,44px)}#champ .chi{min-width:0;flex:1 1 auto}
+#champ .chp{width:clamp(180px,30%,340px)!important;height:auto!important;aspect-ratio:1/1;font-size:90px}
+#champ .chn{font-size:clamp(44px,4.6vw,72px);overflow-wrap:anywhere}#champ .chn i{white-space:nowrap}
+#champ .chs{flex-wrap:wrap;gap:14px}#champ .chs div{min-width:0;flex:0 1 auto;padding:8px 16px}#champ .chs b{font-size:clamp(32px,3vw,46px);white-space:nowrap}
+#champ .chteam{overflow-wrap:anywhere}
 .fwarn{background:#C62828;color:#fff;font-weight:800;font-size:18px;border-radius:6px;padding:4px 12px;margin-right:18px}
 
 /* ===== 13 Dec 11:20 — distance-reading layout ===== */
@@ -1097,7 +1103,8 @@ const LC={key:"", groups:[], page:0, timer:null, el:null, opt:null, last:[], act
 function lcGroups(n){ if(n<=0) return []; const pages=Math.ceil(n/LC_CFG.maxPerPage); if(pages===1) return [n];
   const base=Math.floor(n/pages), extra=n%pages; return Array.from({length:pages},(_,i)=>base+(i<extra?1:0)); }
 function lcSplit(list){ const g=lcGroups(list.length), out=[]; let k=0; g.forEach(c=>{ out.push(list.slice(k,k+c)); k+=c; }); return out; }
-function lcTitle(n){ return n<=1?"Leader":n===2?"Co-Leaders":`${n} Co-Leaders`; }
+function lcTitle(n){ if(n<=1&&typeof champInfo==="function"&&typeof DATA!=="undefined"&&DATA&&champInfo(DATA)) return "Champion";   /* 14 Dec 08:05 */
+  return n<=1?"Leader":n===2?"Co-Leaders":`${n} Co-Leaders`; }
 function lcNameCls(nm){ const l=String(nm||"").length; return l>24?" l3":l>17?" l2":""; }
 function lcStats(x,o){ const n=+x.n||0, fin=n>=18||x.thru==="F";
   const S=(l,v,c)=>`<div class=lc-s><small>${l}</small><b class="${c||""}">${v}</b></div>`;
@@ -1141,7 +1148,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 13 Dec 17:55";
+const TV_BUILD="Build 14 Dec 08:05";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -1383,7 +1390,7 @@ function nextPage(){ if(!DATA||POP_ON||T12_ON) return; { const ce=document.getEl
   if(PAGE+1<PAGES_N){ PAGE++; trk.style.transition=`transform ${SCROLL_SEC}s ease-in-out`; trk.style.transform=`translateY(${-PAGE*PAGE_H}px)`; setTimeout(setMarker,SCROLL_SEC*1000); }
   else { // last page: fade back to the top
     vp.style.transition="opacity .6s"; vp.style.opacity="0";
-    setTimeout(()=>{PAGE=0; trk.style.transition="none"; trk.style.transform="translateY(0px)"; setMarker(); vp.style.opacity="1"; T12_DUE=!(DATA&&champInfo(DATA)); const ce=document.getElementById("champ"); if(DATA&&champInfo(DATA)&&ce){ ce.classList.add("on"); requestAnimationFrame(()=>ce.classList.add("vis")); } },650); }
+    setTimeout(()=>{PAGE=0; trk.style.transition="none"; trk.style.transform="translateY(0px)"; setMarker(); vp.style.opacity="1"; T12_DUE=!(DATA&&champInfo(DATA)); const ce=document.getElementById("champ"); if(DATA&&champInfo(DATA)&&ce){ ce.classList.add("on"); requestAnimationFrame(()=>ce.classList.add("vis")); CHAMP_SHOWN=Date.now(); clearTimeout(window._chT); window._chT=setTimeout(()=>{ ce.classList.remove("vis"); CHAMP_SHOWN=0; },30000); }   /* 14 Dec 08:05: exactly 30 s, then the leaderboard runs through again */ },650); }
 }
 function photo(x,size){
   const fs=Math.round(size*0.36), src=PHOTOS_EMB[String(x.id)]||"";
@@ -1839,7 +1846,7 @@ function drawChamp(){ const el=document.getElementById("champ"); if(!el) return;
   const x=C.w, src=PHOTOS_EMB[String(x.id)]||"", money=v=>v?"$"+Math.round(v).toLocaleString("en-AU"):"";
   el.innerHTML=`<div class=chk>Champion</div><div class=chb><div class=chp>${esc(initials(x.name))}${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:""}</div>
    <div class=chi><div class=chn>${esc(x.name)} <i>${esc(x.nat)}</i></div><div class=cht>${esc(C.name)}</div>
-   <div class=chs><div><span>Total</span><b>${fmt(x.tot)}</b></div><div><span>${C.playoff?"Result":"Margin"}</span><b>${C.playoff?"Playoff":(C.margin?"by "+C.margin:"–")}</b></div><div><span>Final round</span><b>${fmt(x.rd)}</b></div>${C.prize?`<div><span>Prize</span><b>${money(C.prize)}</b></div>`:""}</div>
+   <div class=chs><div><span>Total</span><b>${fmt(x.tot)}</b></div><div><span>${C.playoff?"Result":"Margin"}</span><b>${C.playoff?"Playoff":(C.margin?"by "+C.margin:"–")}</b></div><div><span>Final round</span><b>${fmt(x.rd)}</b></div></div>
    ${C.team?`<div class=chteam>Team winners: <b>${esc(C.team.pro)} &amp; ${esc(C.team.am)}</b> · ${fmt(C.team.tot)}</div>`:""}</div></div>`;
   if(!/\bon\b/.test(el.className||"")){ el.className="on"; requestAnimationFrame(()=>{ el.className="on vis"; }); } }
 /* playoff box (replaces the 18th boxes while a playoff is required / under way) */
