@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="build" content="Build 13 Dec 17:20"><meta charset="utf-8"><style id="qw-theme">:root {
+<html lang="en"><head><meta name="build" content="Build 13 Dec 17:25"><meta charset="utf-8"><style id="qw-theme">:root {
   --contextual-navbar-foreground-color: #000000 !important;
   --connection-foreground-color: #FFFFFF !important;
   --automation-foreground-color: #FFFFFF !important;
@@ -1141,7 +1141,7 @@ function runKinds(x,holes1){ const k=holes1.map(h=>{const i=h-1, d=+x.hs[i]-(x.p
 function popRun(x,runH){ const rk=runKinds(x,runH.map(h=>h+1)); const hs=runH.map(h=>ord(h+1)); const j=a=>a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   if(rk.all) return `Birdies on the ${j(hs)}`; const cap=s=>s[0].toUpperCase()+s.slice(1); return `${cap(rk.list.join(", "))} on the ${j(hs)}`; }
 
-const TV_BUILD="Build 13 Dec 17:20";
+const TV_BUILD="Build 13 Dec 17:25";
 /* feed clean-up: a "0" hole score means nothing entered yet; ignore it and rebuild the round/total figures */
 (function(){ if(typeof window==='undefined'||typeof window.fetch!=='function'||window.__FIX0) return; window.__FIX0=true; const F=window.fetch.bind(window);
  const PARS={"052":[4,5,4,5,3,4,3,4,4,4,3,4,5,4,4,4,3,5],"064":[5,4,3,4,3,4,4,4,5,3,4,5,4,4,4,3,4,4]};
@@ -1508,10 +1508,11 @@ function drawApp(){ if(!DATA) return; { const pb=playoffBox(DATA); if(pb){ const
 let VIEW=0; const VIEW_SEC=[20,10,10];
 function drawPanel(){ if(!DATA) return; const app=document.getElementById("app"), el=document.getElementById("panel");
   if(DATA.R>=3) app.classList.add("r3");   /* Round 3+: same rotation as Rounds 1-2 (tee + 18th, Hot rounds, Team top 8) */
-  if(VIEW===0){ app.style.display=""; el.style.display="none"; return; }
-  app.style.display="none"; el.style.display=""; el.innerHTML=(VIEW===1?panelHot:VIEW===3?panelOOM:VIEW===4?panelOOMTop:panelTeam)();
+  if(VIEW===0){ app.style.display=""; el.style.display="none"; el.dataset.view=""; return; }
+  app.style.display="none"; el.style.display=""; const _h=(VIEW===1?panelHot:VIEW===3?panelOOM:VIEW===4?panelOOMTop:panelTeam)();   /* 13 Dec 17:25: only touch the box when the content or panel changed; fade only on a panel switch */
+  const _sw=el.dataset.view!==String(VIEW); if(!_sw&&el.dataset.sig===_h) return; el.innerHTML=_h; el.dataset.sig=_h; el.dataset.view=String(VIEW);
   { const rot=document.getElementById("rot"), H=(rot&&rot.clientHeight)||560, n=VIEW===1?6:(teamFinal()?Math.max(6,(DATA.teams||[]).filter(x=>teamFinal().has(String(x.id))).length):(DATA.R>=3?8.6:8)); const rh=Math.max(46,Math.min(84,Math.floor((H-24-48-40)/n)));
-    el.style.setProperty("--prh",rh+"px"); el.style.setProperty("--pfs",Math.min(30,Math.round(rh*0.42))+"px"); } el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
+    el.style.setProperty("--prh",rh+"px"); el.style.setProperty("--pfs",Math.min(30,Math.round(rh*0.42))+"px"); } if(_sw){ el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); } }
 /* ===== side panel rotation (13 Dec 11:35) =====
    0 = tee / 18th box, 1 = Hot rounds, 2 = Team. Order follows the stage of the day; empty panels are skipped;
    a group teeing off within 3 min holds the tee box; the 18th box gets 15 s when a group is on the green;
@@ -1536,7 +1537,7 @@ function rotate(){ if(!DATA){ setTimeout(rotate,1000); return; }
   let v=null; for(let k=1;k<=seq.length;k++){ const c=seq[(ROT_I+k)%seq.length]; if(rotHas(c,st)){ ROT_I=(ROT_I+k)%seq.length; v=c; break; } }
   if(v===null){ v=rotHas(2,st)?2:0; }
   const ch=v!==VIEW; VIEW=v; if(VIEW===0) drawApp(); drawPanel();
-  if(ch){ const el=document.getElementById(VIEW===0?"app":"panel"); if(el&&el.classList){ el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); } }
+  if(ch&&VIEW===0){ const el=document.getElementById("app"); if(el&&el.classList){ el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); } }
   setTimeout(rotate,(VIEW===0&&on18()&&st!=="live"?ROT_CFG.green18:ROT_CFG.sec)*1000); }
 /* old ticker replaced by LIVE HIGHLIGHTS below */
 function drawTop(){ if(!DATA) return; const s=DATA.s;
