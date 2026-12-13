@@ -879,6 +879,11 @@ body.idle,body.idle *{cursor:none!important}
 
 #t12 .rp{display:inline-block;font-weight:800;border-radius:6px;padding:0 10px;margin-right:12px}
 #t12 .rp.u{color:#C8102E;background:#FDECEC}#t12 .rp.e{color:#00305E;background:#E6EDF3}
+
+/* Hot rounds / Team: 5 rows share the panel height evenly so the last row is never squashed (13 Dec 12:25) */
+#panel{display:flex!important;flex-direction:column;overflow:hidden}
+#panel h3,#panel .prow.hd,#panel .r3g,#panel .cutln{flex:0 0 auto}
+#panel .prow:not(.hd){flex:1 1 0;height:auto!important;min-height:0;max-height:72px}
 </style></head><body>
 <div id="stage">
  <div class="top"><img class="logo" src="https://ocs-aus.sgp1.cdn.digitaloceanspaces.com/pgaaus/logos/2026/1061/1061.jpg" alt="" onerror="this.remove()"><h1 id="title">Victorian PGA Championship</h1><span class="rd" id="rd">Round 1</span><span class="sp"></span><span class="fwarn" id="fwarn" style="display:none"></span><div class="clk" id="clk"></div></div>
